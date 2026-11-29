@@ -3637,3 +3637,34 @@ a.atc:hover{color:#102542;box-shadow:4px 4px 0 #E0A72B}
 .ryyrs a{padding:7px 9px}
 }
 .rfhist{display:block;padding:0 16px 14px;font-size:10px;letter-spacing:.1em;color:#c8282d;text-decoration:none}.rfhist:hover{text-decoration:underline}
+
+/* ---------- scoreboard: Cellar Watch (low-score odds), bottom of the page ---------- */
+.lw{margin:34px 0 10px;background:#F7EFDB;color:#102542;border:2px solid #102542;box-shadow:6px 6px 0 #c8282d}
+.lwh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#102542;color:#E0A72B;padding:9px 16px;font-size:11px;letter-spacing:.1em}
+.lwh span:last-child{color:#F7EFDB}
+.lwb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.lwl{padding:8px 16px 12px}
+.lwr{display:grid;grid-template-columns:20px 40px minmax(0,1fr) 72px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #E4DCC5}
+.lwr>i{font-style:normal;font-size:11px;font-weight:700;color:#c8282d}
+.lwr>img{width:40px;height:29px;object-fit:contain}
+.lwn{min-width:0}
+.lwn b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:700 16px 'Zilla Slab',Georgia,serif}
+.lwn b em{font-style:normal;background:#c8282d;color:#fff;font-size:8.5px;letter-spacing:.08em;padding:2px 6px}
+.lwn small{display:block;font-size:9.5px;letter-spacing:.06em;color:#6B6455;margin-top:2px}
+.lwbar{height:9px;background:#E4DCC5;margin-top:5px;position:relative}
+.lwbar u{position:absolute;left:0;top:0;bottom:0;background:#c8282d}
+.lwp{font:400 24px 'Alfa Slab One',serif;color:#c8282d;text-align:right}
+.lwr.lwnow{background:linear-gradient(90deg,rgba(200,40,45,.07),transparent)}
+.lwrest{font-size:9.5px;letter-spacing:.06em;color:#6B6455;padding:9px 0 0;line-height:1.6}
+.lwk{font-size:8.5px;letter-spacing:.08em;color:#A69D85;padding-top:8px}
+.lws{border-left:1px solid #E4DCC5;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.lwbx{border:1.5px solid #102542;background:#fff;padding:10px 12px}
+.lwbx>.mono{font-size:9px;letter-spacing:.1em;color:#6B6455}
+.lwv{display:flex;align-items:center;gap:8px;font:400 22px 'Alfa Slab One',serif;margin-top:5px}
+.lwv img{width:38px;height:28px;object-fit:contain}
+.lwbx p{margin:5px 0 0;font-size:14px;color:#3A3528;line-height:1.4}
+.lwsh{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lwsh em{display:inline-flex;align-items:center;gap:5px;font-style:normal;font:700 10px 'Courier Prime',monospace;letter-spacing:.04em;background:#F7EFDB;border:1px solid #D8CFB6;padding:2px 7px 2px 3px}
+.lwsh em img{width:26px;height:19px;object-fit:contain}
+.lwsh em i{font-style:normal;color:#c8282d}
+@media (max-width:760px){.lw{margin:24px 0 10px;box-shadow:4px 4px 0 #c8282d}.lwb{grid-template-columns:1fr}.lws{border-left:0;border-top:1px solid #E4DCC5}.lwl{padding:6px 12px 10px}.lwr{grid-template-columns:16px 32px minmax(0,1fr) 58px;gap:9px}.lwr>img{width:32px;height:24px}.lwp{font-size:20px}}

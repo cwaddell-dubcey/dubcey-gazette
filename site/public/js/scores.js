@@ -121,7 +121,57 @@
     }).join('');
     if(live && hasProj()) track(d);
     matchup(d.ms[S.sel], live, started);
+    cellar(d, live, started);
   }
+
+  /* ---------- Cellar Watch: who pays the weekly low-score fine (Weeks 1-13) ----------
+     same model as win probability: each team's live projection with a spread for what's left; simulate the week and
+     count how often each team finishes lowest (ties: fewer bench points pays). Seeded, so the odds don't jitter between polls */
+  function lwTeams(d){ var T = []; d.ms.forEach(function(m){ m.forEach(function(f){ var mu = 0, v = 0, bench = 0;
+    f.pl.forEach(function(p){ if(!p.st){ bench += p.s; return; } var e = hasProj() ? lproj(p) : p.s, r = e - p.s; mu += e; if(r > .01){ var sd = Math.max(4, r * .6); v += sd * sd; } });
+    T.push({ id:f.id, s:f.score, mu:mu, sd:Math.sqrt(v), bench:bench, n:0 }); }); }); return T; }
+  function lwSim(T){
+    var seed = 20261129, rnd = function(){ seed = (seed * 1664525 + 1013904223) >>> 0; return (seed + .5) / 4294967296; };
+    var N = 5000, mins = [];
+    for(var k = 0; k < N; k++){ var lo = Infinity, who = null;
+      for(var i = 0; i < T.length; i++){ var t = T[i], x = t.mu;
+        if(t.sd > .5){ var u = rnd(), u2 = rnd(); x += t.sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * u2); }
+        if(x < lo || (x === lo && who && t.bench < who.bench)){ lo = x; who = t; } }
+      who.n++; mins.push(lo); }
+    mins.sort(function(a, b){ return a - b; });
+    T.forEach(function(t){ t.p = t.n / N; });
+    return { med:mins[Math.floor(N * .5)], hi:mins[Math.floor(N * .9)] };
+  }
+  function cellar(d, live, started){
+    var el = $('cellar'); if(!el) return;
+    if(S.w > D.SEASON.regEnd || !started && !hasProj()){ el.hidden = true; el.innerHTML = ''; return; }
+    if(!S.lows && S.cur > 1){ S.lows = 'wait'; D.lowScores(S.cur).then(function(L){ S.lows = L; if(S.data) cellar(S.data, isLive(), true); }).catch(function(){ S.lows = []; }); }
+    var T = lwTeams(d), sim = null, fin = !live && started, fine = D.LOW_FINE;
+    if(!fin && hasProj()) sim = lwSim(T);
+    else T.forEach(function(t){ t.p = 0; });
+    var now = T.slice().sort(function(a, b){ return a.s - b.s || a.bench - b.bench; })[0];
+    if(fin && Array.isArray(S.lows)){ var pk = S.lows.filter(function(x){ return x.w === S.w; })[0]; if(pk) T.forEach(function(t){ if(t.id === pk.id) now = t; }); }
+    if(fin) now.p = 1;
+    var L = T.slice().sort(function(a, b){ return fin ? ((b === now) - (a === now) || a.s - b.s || a.bench - b.bench) : (b.p - a.p || a.mu - b.mu); });
+    var lpct = function(p){ return p >= .995 ? '>99%' : p <= 0 ? '0%' : p < .01 ? '<1%' : Math.round(p * 100) + '%'; };
+    var top = L.slice(0, 5), mx = Math.max(.01, top[0].p);
+    var rows = top.map(function(t, i){
+      return '<div class="lwr' + (t === now ? ' lwnow' : '') + '"><i class="mono">' + (i + 1) + '</i><img src="' + helm(t.id) + '" alt=""><div class="lwn"><b>' + esc(D.SHORT[t.id] || t.id) + (t === now && !fin ? '<em class="mono">HOLDS THE LOW</em>' : '') + '</b><small class="mono">' + (fin ? 'FINAL ' + D.pts(t.s) + ' · BENCH ' + D.pts(Math.round(t.bench * 100) / 100) : 'NOW ' + D.pts(t.s) + (sim ? ' · PROJ ' + D.pts(Math.round(t.mu * 10) / 10) : '')) + '</small>' +
+        (fin ? '' : '<div class="lwbar"><u style="width:' + (t.p / mx * 100).toFixed(1) + '%"></u></div>') + '</div><span class="lwp">' + (fin ? (i ? D.pts(t.s) : '$' + fine) : lpct(t.p)) + '</span></div>'; }).join('');
+    var rest = L.slice(5).map(function(t){ return esc((D.SHORT[t.id] || t.id).toUpperCase()) + ' ' + (fin ? D.pts(t.s) : lpct(t.p)); }).join(' · ');
+    // this season's fines (weeks before this one), plus this week's if it's final
+    var paid = {}, nPaid = 0; (Array.isArray(S.lows) ? S.lows : []).forEach(function(x){ if(x.w < S.w || (x.w === S.w && fin)){ paid[x.id] = (paid[x.id] || 0) + 1; nPaid++; } });
+    var shame = Object.keys(paid).sort(function(a, b){ return paid[b] - paid[a]; }).map(function(id){ return '<em><img src="' + helm(id) + '" alt="">' + esc((D.SHORT[id] || id).toUpperCase()) + ' <i>×' + paid[id] + '</i></em>'; }).join('');
+    var side = '<div class="lwbx"><div class="mono">' + (fin ? 'PAYS THE $' + fine : 'HOLDING THE LOW RIGHT NOW') + '</div><div class="lwv"><img src="' + helm(now.id) + '" alt="">' + esc(D.SHORT[now.id]) + ' · ' + D.pts(now.s) + '</div>' +
+        '<p>' + (fin ? esc(D.NAME[now.id]) + ' had the lowest score of Week ' + S.w + '.' : (live ? lwLeft(d, now.id) : 'Games haven’t started.') + (sim ? ' Projected to finish at ' + D.pts(Math.round(now.mu * 10) / 10) + '.' : '')) + '</p></div>' +
+      (sim ? '<div class="lwbx"><div class="mono">PROJECTED LOW SCORE</div><div class="lwv">≈ ' + Math.round(sim.med) + '</div><p>In 9 of 10 simulations the week’s low lands under ' + Math.round(sim.hi) + '. Clear that and you’re almost certainly safe.</p></div>' : '') +
+      (nPaid ? '<div class="lwbx"><div class="mono">PENALTY POOL · ' + D.Y + '</div><div class="lwv">$' + (nPaid * fine).toLocaleString('en-US') + '</div><div class="lwsh">' + shame + '</div></div>' : '');
+    el.hidden = false;
+    el.innerHTML = '<div class="lwh mono"><span>CELLAR WATCH · ' + (fin ? 'WHO PAID THE $' + fine : 'WHO PAYS THE $' + fine) + '</span><span>WEEK ' + S.w + (live ? ' · LIVE' : fin ? ' · FINAL' : ' · BEFORE KICKOFF') + '</span></div>' +
+      '<div class="lwb"><div class="lwl">' + rows + (rest ? '<div class="lwrest mono">' + (fin ? 'EVERYONE ELSE: ' : 'EVERYONE ELSE: ') + rest + '</div>' : '') +
+      (fin ? '' : '<div class="lwk mono">ODDS OF FINISHING LAST · SAME MODEL AS WIN PROBABILITY · TIES: FEWER BENCH POINTS PAYS</div>') + '</div><div class="lws">' + side + '</div></div>';
+  }
+  function lwLeft(d, id){ var f = null; d.ms.forEach(function(m){ m.forEach(function(x){ if(x.id === id) f = x; }); }); return f ? (f.ytp ? f.ytp + ' still to play' + (f.cur ? ', ' + f.cur + ' playing now' : '') + '.' : f.cur ? f.cur + ' playing now.' : 'Done for the week.') : ''; }
 
   /* ---------- live win probability ----------
      each starter's unplayed points = his projection x the share of his game left; spread grows with what's still to come
