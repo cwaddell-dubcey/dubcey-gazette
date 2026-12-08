@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-19",
+  "updated": "2026-12-08",
   "add": {
     "league": [
       {
@@ -101,6 +101,16 @@
         "h": "Semifinal picks.",
         "t": "The four first-round winners move on to the semifinals. The highest remaining seed picks its opponent, and the other two teams play each other.",
         "v": "Semis"
+      },
+      {
+        "h": "Dubcey Bowl.",
+        "t": "The two semifinal winners play for the league title in Week 17. The title game is the Dubcey Bowl, numbered by season: the 2026 game is Dubcey Bowl XXVI.",
+        "v": "Week 17"
+      },
+      {
+        "h": "Third-place game.",
+        "t": "The two semifinal losers play each other in Week 17 for third place, the same week as the title game.",
+        "v": "Week 17"
       }
     ],
     "draft": [

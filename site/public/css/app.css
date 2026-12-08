@@ -3834,3 +3834,5 @@ html.dcin .dcnm{display:none !important}
 @media (max-width:760px){.hpo{padding:14px 12px;box-shadow:4px 4px 0 #c8282d}.hpo h2{font-size:25px}.hpo p{font-size:14px}.hpot img{height:40px}.hpot.c img{height:46px}}
 .hpos.hpos8{grid-template-columns:repeat(3,minmax(0,1.3fr)) repeat(5,minmax(0,1fr))}
 @media (max-width:900px){.hpos.hpos8{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bkcup .bklogo{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 6px;filter:drop-shadow(2px 3px 0 rgba(16,37,66,.35))}
+.bk3h{margin-top:6px}

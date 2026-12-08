@@ -303,6 +303,8 @@
     }).catch(function(){ SEEDP = null; return null; });
     return SEEDP;
   };
+  // the title game: Dubcey Bowl XXVI in 2026 (the league's first season was 2001)
+  D.bowl = function(y){ var n = (+(y || D.Y)) - 2000, R = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']], s = ''; R.forEach(function(x){ while(n >= x[0]){ s += x[1]; n -= x[0]; } }); return 'Dubcey Bowl ' + s; };
   D.recStr = function(r){ return r ? r.w + '-' + r.l + (r.t ? '-' + r.t : '') : ''; };
   D.bracket = function(){
     var FW = D.SEASON.ffaWeek, PW = Object.keys(D.SEASON.playoffs || {}).map(Number).sort();
@@ -326,8 +328,8 @@
       var w1 = R1.map(function(g){ return g.win; }), SF = [game('', '', PW[1]), game('', '', PW[1])], top = '';
       if(w1.every(Boolean)){ var rem = w1.slice().sort(function(a, b){ return rankOf(a) - rankOf(b); }); top = rem[0];
         if(P.sf && rem.indexOf(P.sf) > 0){ var oth = rem.filter(function(x){ return x !== top && x !== P.sf; }); SF = [game(top, P.sf, PW[1]), game(oth[0], oth[1], PW[1])]; } else SF[0].a = top; }
-      var FN = game(SF[0].win || '', SF[1].win || '', PW[2]);
-      return { seeds:seeds, order:O, rec:Z.rec, pf:Z.pf, regDone:Z.done, ffa:ffa, ffDone:ffDone, ffIn:ffIn, picks:r1p, pool:pool, left:left, unpicked:un, R1:R1, SF:SF, FN:FN, sfTop:top, sfRem:w1.every(Boolean) ? w1 : [], champ:FN.win, done:done, weeks:PW, raw:P };
+      var FN = game(SF[0].win || '', SF[1].win || '', PW[2]), lose = function(g){ return g.win ? (g.win === g.a ? g.b : g.a) : ''; }, TP = game(lose(SF[0]), lose(SF[1]), PW[2]);
+      return { seeds:seeds, order:O, rec:Z.rec, pf:Z.pf, regDone:Z.done, ffa:ffa, ffDone:ffDone, ffIn:ffIn, picks:r1p, pool:pool, left:left, unpicked:un, R1:R1, SF:SF, FN:FN, TP:TP, third:TP.win, sfTop:top, sfRem:w1.every(Boolean) ? w1 : [], champ:FN.win, done:done, weeks:PW, raw:P };
     });
   };
   D.usd = function(v){ return '$' + Math.round(D.num(v)).toLocaleString('en-US'); };

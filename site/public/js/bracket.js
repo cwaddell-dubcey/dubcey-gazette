@@ -33,9 +33,10 @@
     var unl = B.picks.length === 3 ? null : ['UNPICKED', 'UNPICKED'];
     h += '<section class="bkbr"><div class="bkcol"><div class="bkch mono">ROUND 1 · WEEK ' + W[0] + '</div>' + B.R1.map(function(g, i){ return game(g, i < 3 ? (i + 1) + ' SEED’S PICK' : 'THE TWO NOBODY PICKED', i < 3 ? [null, B.ffIn.length < 2 ? 'TBD' : 'PICK ' + (i + 1)] : unl); }).join('') + '</div>' +
       '<div class="bkcol bksf"><div class="bkch mono">SEMIFINALS · WEEK ' + W[1] + '</div>' + game(B.SF[0], 'HIGHEST SEED’S PICK', ['TOP SEED LEFT', 'ITS PICK']) + game(B.SF[1], 'THE OTHER TWO') + '</div>' +
-      '<div class="bkcol bkfn"><div class="bkch mono">CHAMPIONSHIP · WEEK ' + W[2] + '</div>' + game(B.FN, '', ['SEMIFINAL WINNER', 'SEMIFINAL WINNER']) +
-      '<div class="bkcup">' + (B.champ ? '<img src="' + helm(B.champ) + '" alt=""><b>' + esc(D.NAME[B.champ]) + '</b><i class="mono">' + D.Y + ' DUBCEY CHAMPIONS</i>' : '<span class="bktro" aria-hidden="true">🏆</span><b>The Dubcey</b><i class="mono">WEEK ' + W[2] + '</i>') + '</div></div></section>';
-    h += '<div class="bknote mono">DIVISION CHAMPIONS PICK THEIR FIRST-ROUND OPPONENTS IN SEED ORDER. THE TWO UNPICKED TEAMS PLAY EACH OTHER AND BECOME SEEDS 4–5. IN THE SEMIFINALS THE HIGHEST SEED LEFT PICKS AGAIN. TIES GO TO MORE BENCH POINTS. <a href="' + D.href('rules') + '#a-playoffs">FULL RULES →</a></div>';
+      '<div class="bkcol bkfn"><div class="bkch mono">' + esc(D.bowl().toUpperCase()) + ' · WEEK ' + W[2] + '</div>' + game(B.FN, 'THE TITLE GAME', ['SEMIFINAL WINNER', 'SEMIFINAL WINNER']) +
+      '<div class="bkcup">' + (B.champ ? '<img src="' + helm(B.champ) + '" alt=""><b>' + esc(D.NAME[B.champ]) + '</b><i class="mono">' + esc(D.bowl().toUpperCase()) + ' CHAMPIONS</i>' : '<img class="bklogo" src="h/logo.webp" alt="Dubcey"><b>' + esc(D.bowl()) + '</b><i class="mono">WEEK ' + W[2] + '</i>') + '</div>' +
+      '<div class="bkch mono bk3h">THIRD PLACE · WEEK ' + W[2] + '</div>' + game(B.TP, 'THE SEMIFINAL LOSERS<span class="dcm"> · PLAYING FOR A SHARE OF THE POOL</span>', ['SEMIFINAL LOSER', 'SEMIFINAL LOSER']) + '</div></section>';
+    h += '<div class="bknote mono">DIVISION CHAMPIONS PICK THEIR FIRST-ROUND OPPONENTS IN SEED ORDER. THE TWO UNPICKED TEAMS PLAY EACH OTHER AND BECOME SEEDS 4–5. IN THE SEMIFINALS THE HIGHEST SEED LEFT PICKS AGAIN. THE SEMIFINAL WINNERS PLAY FOR THE ' + esc(D.bowl().toUpperCase()) + ' TITLE AND THE LOSERS PLAY FOR THIRD PLACE. TIES GO TO MORE BENCH POINTS. <a href="' + D.href('rules') + '#a-playoffs">FULL RULES →</a></div>';
     $('bkb').innerHTML = h;
   }
   function save(P){ return D.save('bracket', P).then(function(r){ if(r && r.ok){ toast('SAVED'); load(); } else toast((r && r.error) || 'COULDN’T SAVE', true); }); }
