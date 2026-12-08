@@ -3,6 +3,13 @@
   var AWID = { "Team of the Week":"0004", "Biggest Bust":"0012", "Luckiest Win":"0005" };
   var REC = {}, LIVE = null;
   D.shell('');
+  // paint the playoff banner and the mini scoreboard from this browser's last visit right away, so the page doesn't jump
+  // when the live data lands a second later (the live version replaces it; anything over 12 hours old is ignored)
+  var HC = 'dcHome:' + D.Y;
+  function hcSet(k, v){ try{ var c = JSON.parse(localStorage.getItem(HC) || 'null') || {}; c[k] = v; c.t = Date.now(); localStorage.setItem(HC, JSON.stringify(c)); }catch(e){} }
+  (function(){ try{ var c = JSON.parse(localStorage.getItem(HC) || 'null'); if(!c || Date.now() - c.t > 12 * 36e5) return;
+    if(c.hpo){ $('hpo').href = D.href('bracket'); $('hpo').innerHTML = c.hpo; $('hpo').hidden = false; }
+    if(c.slate && !$('slate').innerHTML.trim()) $('slate').innerHTML = c.slate; }catch(e){} })();
   // timed popups from the weekly calendar (Commish → Popups). One at a time; closing keeps it closed until its next window.
   function pop(key, html){
     try{ if(localStorage.getItem(key) && !/[?&]popup=/.test(location.search) && !/[?&]waivers=1/.test(location.search)) return; }catch(e){}
@@ -65,7 +72,7 @@
       var sc = {}; ms.forEach(function(m){ arr(m.franchise).forEach(function(f){ sc[f.id] = num(f.score); }); });
       D.seeds().then(function(Z){ if(!Z) return; var F = Z.order.slice(6, 10).map(function(id, i){ var hs = [100, 50, 0, 0][i]; return { id:id, hs:hs, t:(sc[id] || 0) + hs }; }), L = F.slice().sort(function(a, b){ return b.t - a.t; });
         $('slate').innerHTML = [[0, 1], [2, 3]].map(function(pr){ return '<a class="bug" href="' + D.href('scores', 'w=' + D.SEASON.ffaWeek) + '">' + pr.map(function(i){ var x = L[i];
-          return '<div class="s' + (i < 2 ? ' w' : '') + '"><img src="' + helm(x.id) + '" alt=""><b title="' + esc(D.NAME[x.id]) + '">' + esc(D.SHORT[x.id] || x.id) + '<u class="mono">FREE-FOR-ALL \u00b7 ' + (x.hs ? '+' + x.hs + ' HEAD START' : 'NO HEAD START') + (i < 2 ? ' \u00b7 IN' : '') + '</u></b><i>' + D.pts(Math.round(x.t * 100) / 100) + '</i></div>'; }).join('') + '</a>'; }).join(''); });
+          return '<div class="s' + (i < 2 ? ' w' : '') + '"><img src="' + helm(x.id) + '" alt=""><b title="' + esc(D.NAME[x.id]) + '">' + esc(D.SHORT[x.id] || x.id) + '<u class="mono">FREE-FOR-ALL \u00b7 ' + (x.hs ? '+' + x.hs + ' HEAD START' : 'NO HEAD START') + (i < 2 ? ' \u00b7 IN' : '') + '</u></b><i>' + D.pts(Math.round(x.t * 100) / 100) + '</i></div>'; }).join('') + '</a>'; }).join(''); hcSet('slate', $('slate').innerHTML); });
       return;
     }
     $('slate').innerHTML = ms.map(function(m, k){
@@ -76,6 +83,7 @@
         return '<div class="s' + (w ? ' w' : '') + '"><img src="' + helm(x.id) + '" alt=""><b title="' + esc(D.NAME[x.id]) + '">' + esc(D.SHORT[x.id] || x.id) + '</b><i>' + (live ? D.pts(s[i]) : esc(REC[x.id] || '')) + '</i></div>';
       }).join('') + '</a>';
     }).join('');
+    hcSet('slate', $('slate').innerHTML);
   }
   function loadLive(){ D.api('liveScoring').then(function(j){ LIVE = j && j.liveScoring; slate(); }).catch(function(){}); }
   loadLive(); setInterval(function(){ if(!document.hidden) loadLive(); }, 60000);
@@ -162,19 +170,19 @@
 
   // the playoff field: the lead story on the home page from the end of the regular season until the title game is decided
   D.bracket().then(function(B){
-    if(!B || !B.regDone) return;
-    var O = B.order, nm = function(id){ return esc(D.SHORT[id] || D.NAME[id]); }, d = function(id){ var x = D.div(id); return x ? x.name.toUpperCase() : ''; };
+    if(!B || !B.regDone){ $('hpo').hidden = true; hcSet('hpo', ''); return; }
+    var O = B.order, nm = function(id){ return esc(D.SHORT[id] || D.NAME[id]); }, fn = function(id){ return esc(D.NAME[id] || id); }, d = function(id){ var x = D.div(id); return x ? x.name.toUpperCase() : ''; };
     var tile = function(id, i){ return '<span class="hpot' + (i < 3 ? ' c' : '') + '"><u>' + (i + 1) + '</u><img src="' + helm(id) + '" alt=""><b>' + nm(id) + '</b><i class="mono">' + (i < 3 ? '♔ ' + d(id) : i < 6 ? 'BEST RECORD' : 'FREE-FOR-ALL') + ' · ' + D.recStr(B.rec[id]) + '</i></span>'; };
     var k, h, p;
     if(B.champ){ k = esc(D.bowl().toUpperCase()) + ' · FINAL'; h = esc(D.NAME[B.champ]) + ' win ' + esc(D.bowl()); p = 'The ' + D.Y + ' Dubcey champions. See how the bracket played out.'; }
     else if(B.done >= B.weeks[0]){ k = 'THE PLAYOFFS'; h = 'The bracket is live'; p = 'Eight teams, three rounds, one Dubcey. Follow every game on the bracket.'; }
-    else if(B.ffIn.length === 2){ k = 'THE PLAYOFF FIELD IS SET'; h = 'Eight teams. Now the champions pick.'; p = nm(B.ffIn[0]) + ' and ' + nm(B.ffIn[1]) + ' won the Free-For-All. ' + nm(O[0]) + ' picks its first-round opponent first, then ' + nm(O[1]) + ', then ' + nm(O[2]) + '.'; }
-    else { k = 'BREAKING · THE PLAYOFF FIELD'; h = 'The division champions are crowned'; p = nm(O[0]) + ' wins ' + esc(D.div(O[0]) ? D.div(O[0]).name : 'its division') + ' and the No. 1 seed' + (B.pf === O[0] ? ', plus the regular-season points title' : '') + '. ' + nm(O[1]) + ' takes ' + esc(D.div(O[1]) ? D.div(O[1]).name : 'its division') + ' and No. 2, ' + nm(O[2]) + ' takes ' + esc(D.div(O[2]) ? D.div(O[2]).name : 'its division') + ' and No. 3. The Free-For-All fills the last two spots.'; }
+    else if(B.ffIn.length === 2){ k = 'THE PLAYOFF FIELD IS SET'; h = 'Eight teams. Now the champions pick.'; p = fn(B.ffIn[0]) + ' and ' + fn(B.ffIn[1]) + ' won the Free-For-All. ' + fn(O[0]) + ' pick their first-round opponent first, then ' + fn(O[1]) + ', then ' + fn(O[2]) + '.'; }
+    else { k = 'BREAKING · THE PLAYOFF FIELD'; h = 'The division champions are crowned'; p = fn(O[0]) + ' win ' + esc(D.div(O[0]) ? D.div(O[0]).name : 'their division') + ' and the No. 1 seed' + (B.pf === O[0] ? ', plus the regular-season points title' : '') + '. ' + fn(O[1]) + ' take ' + esc(D.div(O[1]) ? D.div(O[1]).name : 'their division') + ' and No. 2, and ' + fn(O[2]) + ' take ' + esc(D.div(O[2]) ? D.div(O[2]).name : 'their division') + ' and No. 3. The Free-For-All fills the last two spots.'; }
     var tiles = O.slice(0, 6).map(tile).join('') + (B.ffIn.length === 2 ? '' : '<span class="hpot q"><u>+2</u><b>Free-For-All</b><i class="mono">' + B.ffa.map(function(x){ return nm(x.id).toUpperCase(); }).join(' · ') + '</i></span>');
     if(B.ffIn.length === 2) tiles += B.ffIn.map(function(id, j){ return tile(id, 6 + j); }).join('');
     var el = $('hpo'); el.href = D.href('bracket');
     el.innerHTML = '<div class="hpok mono">' + k + '</div><h2>' + h + '</h2><p>' + p + '</p>' + (B.champ ? '' : '<div class="hpos' + (B.ffIn.length === 2 ? ' hpos8' : '') + '">' + tiles + '</div>') + '<span class="hpob mono">SEE THE BRACKET →</span>';
-    el.hidden = false;
+    el.hidden = false; hcSet('hpo', el.innerHTML);
   }).catch(function(){});
   // banner at the top of the page for 24 hours after a week's last game ends: who took the low score
   D.doneWeek().then(function(d){
@@ -182,7 +190,7 @@
     if(!e.end){ return D.api('nflSchedule', 'W=' + d.w).then(function(s){ var k = 0; arr(s && s.nflSchedule && s.nflSchedule.matchup).forEach(function(g){ k = Math.max(k, num(g.kickoff) * 1000); }); return { w:d.w, end:k ? k + 4 * 3600000 : 0 }; }); }
     return e;
   }).then(function(e){
-    var now = Date.now(); if(!e || !e.w || e.w > 13 || !e.end || now - e.end >= 24 * 3600000) return;
+    var now = Date.now(); if(!e || !e.w || e.w >= D.SEASON.regEnd || !e.end || now - e.end >= 24 * 3600000) return;  // the regular-season finale's low goes in the rail; the playoff field leads the page
       return D.lowScores(e.w).then(function(L){
         var c = L.filter(function(x){ return x.w === e.w; })[0]; if(!c) return;
         var n = L.filter(function(x){ return x.id === c.id; }).length, b = $('lowban');

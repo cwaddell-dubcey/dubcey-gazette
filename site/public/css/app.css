@@ -3836,3 +3836,57 @@ html.dcin .dcnm{display:none !important}
 @media (max-width:900px){.hpos.hpos8{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .bkcup .bklogo{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 6px;filter:drop-shadow(2px 3px 0 rgba(16,37,66,.35))}
 .bk3h{margin-top:6px}
+
+/* finances: who has earned each payout */
+.faws{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.faw{display:inline-grid;grid-template-columns:24px auto auto;grid-template-rows:auto auto;column-gap:6px;align-items:center;background:#fff;border:1px solid #D8CFB6;padding:3px 8px 3px 4px;text-align:left}
+.faw img{grid-row:1/3;width:24px;height:18px;object-fit:contain}
+.faw b{font:700 12.5px 'Zilla Slab',Georgia,serif;color:#102542;white-space:nowrap}
+.faw em{font-style:normal;font-size:10px;font-weight:700;color:#1f6f5c;white-space:nowrap}
+.faw i{grid-column:2/4;font-style:normal;font-size:8px;letter-spacing:.06em;color:#6B6455;white-space:nowrap}
+.faw:not(:has(i)) {grid-template-rows:auto}
+.fawp{display:inline-block;font-size:8.5px;letter-spacing:.08em;color:#6B6455;background:transparent;border-style:dashed;padding:4px 8px}
+.fearn{padding:10px 16px 14px;border-top:1.5px solid #102542;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fearnh{font-size:9px;letter-spacing:.1em;color:#6B6455;width:100%}
+
+.dlead.stin{background:#1f6f5c;color:#fff}.dlead.stffa{background:#E0A72B;color:#102542}.dlead.stout{background:#C9C2AC;color:#102542}
+.odr.tdr{grid-template-columns:46px minmax(170px,1fr) 46px 64px 84px 84px 84px minmax(110px,170px)}
+@media (max-width:1100px){.odr.tdr{grid-template-columns:40px minmax(150px,1fr) 40px 74px 74px minmax(90px,150px)}}
+@media (max-width:760px){.odr.tdr{grid-template-columns:30px minmax(0,1fr) 58px minmax(70px,100px)}.odr.tdr>:nth-child(3),.odr.tdr>:nth-child(4),.odr.tdr>:nth-child(5),.odr.tdr>:nth-child(7){display:none !important}}
+
+/* ---------- season-over + phone polish ---------- */
+.pfx{display:none}
+.ldempty{padding:34px 16px;text-align:center}
+.ldempty b{display:block;font:400 22px 'Alfa Slab One',serif;color:#102542;margin-bottom:6px}
+.ldempty span{font-size:10px;letter-spacing:.1em;color:#6B6455}
+.dbw{position:relative}
+.dbw:before{content:'EVERY TEAM\2019S BOARD \00b7 SCROLL SIDEWAYS \2192';display:block;font:700 9px 'Courier Prime',monospace;letter-spacing:.12em;color:#E0A72B;margin:0 0 8px}
+.pmsort{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+@media (max-width:760px){
+  .who .btn{padding:7px 10px;font-size:10px;letter-spacing:.1em}
+  .pfx{display:block;width:100%;margin:0 0 10px;padding:10px;background:#16304F;border:1.5px solid #2C4C78;color:#F7EFDB;font-size:11px;letter-spacing:.12em;cursor:pointer}
+  #vlist .filt.f2{display:none}
+  body.pfo #vlist .filt.f2{display:grid}
+  #vlist .filt .seg:has([data-fa]){display:none}
+  /* home playoff banner: seeds 1-3 big, the rest as a compact list */
+  .hpos,.hpos.hpos8{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hpot:not(.c){grid-column:1/-1;display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:6px 10px}
+  .hpot:not(.c) u{font-size:15px}
+  .hpot:not(.c) img{width:40px;height:28px}
+  .hpot:not(.c) b{font-size:14px}
+  .hpot:not(.c) i{text-align:right}
+  .hpot.q{display:grid;grid-template-columns:22px minmax(0,1fr) auto}
+  .hpot.c i{white-space:normal;line-height:1.3}
+  /* bracket field: two to a row */
+  .bkfield{grid-template-columns:1fr 1fr;gap:8px}
+  .bkf{grid-template-columns:auto minmax(0,1fr);padding:8px;column-gap:6px}
+  .bkf img,.bkf .bkq{display:none}
+  .bkfs{font-size:22px}
+  .bkf b{font-size:13.5px;white-space:normal}
+  .bkf i{white-space:normal;font-size:8px}
+}
+
+/* home: hold space for the mini scoreboard and the Dispatch while they load */
+.hslate:empty{min-height:75px}
+#disp > .ld{min-height:520px;display:flex;align-items:center;justify-content:center}
+@media (max-width:760px){.hslate:empty{min-height:81px}#disp > .ld{min-height:360px}}
