@@ -52,7 +52,7 @@
     var rank = T.slice().sort(function(a, b){ return b.t - a.t || b.pj - a.pj; }), lead = rank[0];
     $('bwst').innerHTML = lv ? '<b class="live">● LIVE</b> · UPDATES EVERY MINUTE · ' + D.updated() : done ? 'FINAL' : open ? 'BOARD OPEN · PLAYERS LOCK AT KICKOFF' : 'BOARD OPENS ' + new Date(S.B.opens).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }).toUpperCase();
     var pot = BUY * D.IDS.length;
-    var h = '<div class="bwpot card"><span class="mono">$' + BUY + ' A TEAM · $' + pot + ' POT</span><b>' + (done ? esc(lead.d.name) + ' takes it: $' + (pot / lead.d.ids.length) + ' a team' : 'Winning division splits it: $' + (pot / 4) + ' a team') + '</b>' +
+    var h = '<div class="bwpot card dcm"><span class="mono">$' + BUY + ' A TEAM · $' + pot + ' POT</span><b>' + (done ? esc(lead.d.name) + ' takes it: $' + (pot / lead.d.ids.length) + ' a team' : 'Winning division splits it: $' + (pot / 4) + ' a team') + '</b>' +
       (S.boss ? '<button type="button" class="btn ghost2" data-open="' + (S.B.forced ? '0' : '1') + '">' + (S.B.forced ? 'CLOSE THE EARLY BOARD' : open ? 'BOARD IS OPEN' : 'OPEN THE BOARD NOW') + '</button>' : '') + '</div>';
     h += '<div class="bwsb">' + rank.map(function(x, i){ return '<div class="bwsc' + (i === 0 && started ? ' bwlead' : '') + '"><img src="' + x.d.crest + '" alt=""><div><b>' + esc(x.d.name) + '</b><span class="mono">' + x.n + ' / 10 SET' + (x.pj ? ' · PROJ ' + x.pj : '') + '</span></div><em>' + D.pts(x.t) + '</em></div>'; }).join('') + '</div>';
     h += '<div class="bwgrid">' + D.DIVS.map(function(d){ return divCard(d, mine && mine.k === d.k); }).join('') + '</div>';
@@ -61,7 +61,7 @@
       '<li>EACH DIVISION FIELDS ONE LINEUP: 2 QB, 2 RB, 3 WR, 1 TE, 2 FLEX (RB/WR/TE), SCORED LIKE A REGULAR WEEK.</li>' +
       '<li>THE FOUR OWNERS IN A DIVISION FILL THE OPEN SPOTS WITH PLAYERS FROM THEIR OWN ROSTERS. YOU CAN SWAP OR PULL YOUR OWN PLAYERS UNTIL THEIR GAME KICKS OFF.</li>' +
       '<li>EVERY TEAM MUST HAVE AT LEAST ONE PLAYER IN. ONCE THE OPEN SPOTS ONLY COVER THE TEAMS STILL MISSING, THOSE SPOTS ARE SAVED FOR THEM.</li>' +
-      '<li>HIGHEST DIVISION TOTAL WINS. EVERY TEAM PUTS IN $' + BUY + ", AND THE WINNING DIVISION'S FOUR TEAMS SPLIT THE POT.</li></ol></article>";
+      '<li>HIGHEST DIVISION TOTAL WINS.<span class="dcm"> EVERY TEAM PUTS IN $' + BUY + ", AND THE WINNING DIVISION'S FOUR TEAMS SPLIT THE POT.</span></li></ol></article>";
     $('bwb').innerHTML = h;
   }
   function divCard(d, isMine){

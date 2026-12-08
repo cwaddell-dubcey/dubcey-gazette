@@ -54,7 +54,8 @@
     D.api('rules').catch(function(){ return null; }),
     D.api('allRules').catch(function(){ return null; }),
     fetch('data/rulebook.json', { cache:'no-cache' }).then(function(x){ return x.ok ? x.json() : {}; }).catch(function(){ return {}; }),
-    D.content('bylaws')
+    D.content('bylaws'),
+    D.authed()
   ]).then(function(R){
     var L = (R[0] && R[0].league) || {}, RB = R[3] || {}, ADD = RB.add || {};
     var nTeams = (L.franchises && L.franchises.count) || arr(L.franchises && L.franchises.franchise).length || 12;
@@ -110,9 +111,12 @@
       A.push({ id:'bylaws', title:'Commissioner\u2019s Notes', src:b.updated ? 'UPDATED ' + new Date(b.updated).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }).toUpperCase() : '', html:'<div class="law">' + out.join('') + '</div>' });
     }
 
+    // dues, fines, the penalty pool and prize pots are for signed-in members only
+    var MONEY = /penalty pool|of the pool|bitcoin|\bdues\b|luxury tax|\bpot\b|puts in \$|prize|payout|pays \$/i, hid = 0;
+    if(!R[5]) A.forEach(function(a){ if(a.rules) a.rules = a.rules.filter(function(r){ var m = MONEY.test((r.h || '') + ' ' + (r.t || '')); if(m) hid++; return !m; }); });
     A = A.filter(function(a){ return a.html || (a.rules && a.rules.length); });
     $('toc').innerHTML = '<div class="mono tk">CONTENTS</div>' + A.map(function(a, i){ return '<a href="#a-' + esc(a.id) + '"><span class="mono">' + ROMAN[i] + '</span>' + esc(a.title) + '</a>'; }).join('');
-    $('book').innerHTML = A.map(articleHTML).join('');
+    $('book').innerHTML = (hid ? '<div class="rlnote mono">RULES ABOUT DUES, FINES AND PRIZE MONEY ARE SHOWN TO SIGNED-IN OWNERS.</div>' : '') + A.map(articleHTML).join('');
     $('eff').textContent = 'EFFECTIVE ' + D.Y + ' SEASON' + (RB.updated ? ' \u00b7 REV. ' + new Date(RB.updated + 'T12:00').toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }).toUpperCase() : '');
     if(location.hash){ var t = document.querySelector(location.hash); if(t) window.scrollTo(0, t.getBoundingClientRect().top + scrollY - 80); }
   });

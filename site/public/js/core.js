@@ -450,7 +450,7 @@
           var games = wk.filter(function(x){ return x.opp && x.id < x.opp && byId[x.opp]; }).map(function(x){ var o = byId[x.opp]; return { a:x, b:o, m:Math.abs(x.s - o.s), win:x.s >= o.s ? x : o, lose:x.s >= o.s ? o : x }; });
           var cl = games.slice().sort(function(a, b){ return a.m - b.m; })[0], bl = games.slice().sort(function(a, b){ return b.m - a.m; })[0];
           N.push({ id:hi.id, k:'HIGH SCORE', t:sn(hi.id) + ' put up ' + nf(hi.s) + '.' });
-          N.push({ id:lo.id, k:'LOW SCORE', t:sn(lo.id) + ' scored ' + nf(lo.s) + ' and owes the pool $' + D.LOW_FINE + '.' });
+          N.push({ id:lo.id, k:'LOW SCORE', t:sn(lo.id) + ' scored ' + nf(lo.s) + ', the low score of the week.' });
           if(bn.bench > 0) N.push({ id:bn.id, k:'POINTS ON THE BENCH', t:sn(bn.id) + ' left ' + nf(bn.bench) + ' sitting.' });
           if(cl) N.push({ id:cl.win.id, k:'CLOSEST GAME', t:sn(cl.win.id) + ' over ' + sn(cl.lose.id) + ' by ' + nf(cl.m) + '.' });
           if(bl && bl !== cl) N.push({ id:bl.win.id, k:'BIGGEST BLOWOUT', t:sn(bl.win.id) + ' beat ' + sn(bl.lose.id) + ' by ' + nf(bl.m) + '.' });
@@ -565,6 +565,9 @@
 
   // ---------- sign-in ----------
   var ME = null;
+  // real money (dues, fines, the penalty pool, prize pots) is for signed-in members only: owners, the commish and press passes.
+  // pages mark money bits with class dcm (shown signed in) / dcnm (shown signed out); <html class="dcin"> flips them
+  D.authed = function(){ return D.me().then(function(m){ return !!(m && (m.franchise || m.media)); }).catch(function(){ return false; }); };
   D.me = function(){
     if(ME) return ME;
     if(D.LOCAL){ var f = ''; try{ f = localStorage.getItem('dcDemoMe') || ''; }catch(e){} if(f === 'media'){ ME = Promise.resolve({ user:'Demo Writer', franchise:'', media:true, title:'Senior Writer', mid:'mdemo' }); return ME; } ME = Promise.resolve(f ? { user:'demo', franchise:f, commish:D.COMMISH.indexOf(f) > -1, clerk:D.CLERK.indexOf(f) > -1 || D.COMMISH.indexOf(f) > -1 } : {}); return ME; }
@@ -636,7 +639,7 @@
       if(!g.items) return '<div class="ng' + (g.cls ? ' ' + g.cls : '') + '"><a class="nt' + (on ? ' on' : '') + '" href="' + gHref(g.href) + '">' + g.t + '</a></div>';
       return '<div class="ng"><a class="nt' + (on ? ' on' : '') + '" href="' + gHref(g.items[0][0]) + '" aria-haspopup="true">' + g.t + '<i class="car" aria-hidden="true">\u25be</i></a><div class="ndd" role="menu">' +
         g.items.map(function(x){ var pg = x[0].split('#')[0], cur = pg === active && (x[0].indexOf('#') < 0 ? !location.hash || location.hash === '#' : location.hash.indexOf(x[0].slice(x[0].indexOf('#'))) === 0);
-          return '<a role="menuitem" class="' + (cur ? 'on' : '') + '" href="' + gHref(x[0]) + '">' + x[1] + '</a>'; }).join('') + '</div></div>';
+          return '<a role="menuitem" class="' + (cur ? 'on' : '') + (x[0] === 'finances' ? ' dcm' : '') + '" href="' + gHref(x[0]) + '">' + x[1] + '</a>'; }).join('') + '</div></div>';
     }).join('');
   }
   D.shell = function(active){
@@ -647,6 +650,7 @@
     mobileNav(active);
     return Promise.all([D.me(), D.teamsReady]).then(function(x){
       var me = x[0], w = D.$('who');
+      document.documentElement.classList.toggle('dcin', !!(me && (me.franchise || me.media)));
       var bi = top.querySelector('.brand img'); if(bi) bi.src = D.helm('x');
       if(me && me.media){
         w.innerHTML = '<a class="mine press" href="' + D.href('press') + '" title="Press Desk"><img class="ppass xs" src="' + D.PRESS_SM + '" alt=""><b>' + D.esc(me.user) + '</b></a><span class="outs"><a class="out mono' + (active === 'press' ? ' on' : '') + '" href="' + D.href('press') + '">PRESS DESK</a><button class="out mono" type="button">SIGN OUT</button></span>';
@@ -674,7 +678,7 @@
       '<button type="button" class="' + (inMore ? 'on' : '') + '" data-more aria-expanded="false">' + ico('M4 7h16M4 12h16M4 17h16') + '<span>MORE</span></button>';
     var sh = document.createElement('div'); sh.id = 'msheet'; sh.className = 'msheet'; sh.hidden = true;
     sh.innerHTML = '<div class="msb"><div class="msh mono"><span>THE DUBCEY CHRONICLE · ’26</span><button type="button" data-close aria-label="Close">×</button></div>' +
-      GROUPS.filter(function(g){ return g.items; }).map(function(g){ return '<div class="msgh mono">' + g.t + '</div><div class="msg">' + g.items.map(function(x){ var pg = x[0].split('#')[0]; return '<a href="' + gHref(x[0]) + '" class="' + (pg === active && x[0].indexOf('#') < 0 ? 'on' : '') + '">' + x[1].replace('THE ', '') + '</a>'; }).join('') + '</div>'; }).join('') +
+      GROUPS.filter(function(g){ return g.items; }).map(function(g){ return '<div class="msgh mono">' + g.t + '</div><div class="msg">' + g.items.map(function(x){ var pg = x[0].split('#')[0]; return '<a href="' + gHref(x[0]) + '" class="' + (pg === active && x[0].indexOf('#') < 0 ? 'on' : '') + (x[0] === 'finances' ? ' dcm' : '') + '">' + x[1].replace('THE ', '') + '</a>'; }).join('') + '</div>'; }).join('') +
       '<div class="msgh mono">MORE</div><div class="msg"><a href="' + D.href('dispatch') + '" class="' + (active === 'dispatch' ? 'on' : '') + '">DISPATCH</a></div>' +
       '<div class="msme" id="msme"></div></div>';
     document.body.appendChild(bar); document.body.appendChild(sh); document.body.classList.add('hasmbar');

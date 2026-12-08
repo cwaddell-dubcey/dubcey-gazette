@@ -79,14 +79,14 @@
       function cmp(a, b){ return pct(b) - pct(a) || ((st[b] || {}).pf || 0) - ((st[a] || {}).pf || 0) || base.indexOf(a) - base.indexOf(b); }
       var dw = D.DIVS.map(function(d){ return d.ids.filter(function(id){ return D.NAME[id]; }).sort(cmp)[0]; }).filter(Boolean).sort(cmp);
       var rest = base.filter(function(id){ return dw.indexOf(id) < 0; }).sort(cmp);
-      var o = dw.concat(rest), HS = ['+100', '+50', '+0', '+0'];
+      var o = dw.concat(rest), HS = ['+100', '+50', '+0', '+0'], DONE = D.IDS.every(function(id){ var x = st[id] || {}; return (x.w || 0) + (x.l || 0) + (x.t || 0) >= D.SEASON.regEnd; });
       function row(id, i, tag, cls){
         var d = D.div(id);
         return '<a class="pp2 ' + cls + '" href="' + D.href('teams', 'f=' + id) + '"><b class="n2">' + (i + 1) + '</b><span class="tn3"><img src="' + helm(id) + '" alt=""><b>' + esc(D.NAME[id]) + '</b></span><span class="mono rr">' + esc(S.rec[id] || '') + '</span><span class="mono tg2">' + esc(tag || (d && cls === 'in dvw' ? d.name.toUpperCase() : '')) + '</span></a>';
       }
       function grp(t, s){ return '<div class="ppg mono"><span>' + t + '</span><span>' + s + '</span></div>'; }
-      $('sb2').innerHTML = '<article class="card"><div class="bar mono"><span>PLAYOFF PICTURE</span><span>IF THE SEASON ENDED TODAY</span></div>' +
-        grp('DIVISION WINNERS', 'SEEDS 1\u20133 \u00b7 PICK THEIR OPPONENT') + o.slice(0, 3).map(function(id, i){ return row(id, i, '', 'in dvw'); }).join('') +
+      $('sb2').innerHTML = '<article class="card"><div class="bar mono"><span>PLAYOFF PICTURE</span><span>' + (DONE ? 'FINAL \u00b7 REGULAR SEASON' : 'IF THE SEASON ENDED TODAY') + '</span></div>' +
+        grp(DONE ? '\u2654 DIVISION CHAMPIONS' : 'DIVISION WINNERS', 'SEEDS 1\u20133 \u00b7 PICK THEIR OPPONENT') + o.slice(0, 3).map(function(id, i){ return row(id, i, '', 'in dvw'); }).join('') +
         grp('BEST RECORDS', 'SEEDS 4\u20136 \u00b7 IN') + o.slice(3, 6).map(function(id, i){ return row(id, i + 3, 'IN', 'in'); }).join('') +
         grp('WEEK 14 FREE-FOR-ALL', 'TOP 2 SCORES MAKE THE PLAYOFFS') + o.slice(6, 10).map(function(id, i){ return row(id, i + 6, HS[i] + ' HEAD START', 'ffa'); }).join('') +
         grp('OUT', '') + o.slice(10).map(function(id, i){ return row(id, i + 10, '', 'out'); }).join('') +

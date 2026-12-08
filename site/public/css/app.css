@@ -3668,3 +3668,86 @@ a.atc:hover{color:#102542;box-shadow:4px 4px 0 #E0A72B}
 .lwsh em img{width:26px;height:19px;object-fit:contain}
 .lwsh em i{font-style:normal;color:#c8282d}
 @media (max-width:760px){.lw{margin:24px 0 10px;box-shadow:4px 4px 0 #c8282d}.lwb{grid-template-columns:1fr}.lws{border-left:0;border-top:1px solid #E4DCC5}.lwl{padding:6px 12px 10px}.lwr{grid-template-columns:16px 32px minmax(0,1fr) 58px;gap:9px}.lwr>img{width:32px;height:24px}.lwp{font-size:20px}}
+
+/* ---------- real money (dues, fines, pool, prize pots): signed-in members only ---------- */
+html:not(.dcin) .dcm{display:none !important}
+html.dcin .dcnm{display:none !important}
+.dclock{max-width:560px;margin:30px auto 60px;text-align:center;padding:30px 24px}
+.dclock h2{font:400 28px 'Alfa Slab One',serif;margin:6px 0 8px;color:#102542}
+.dclock p{margin:0 0 18px;color:#3A3528;font-size:16px;line-height:1.5}
+.rlnote{margin:0 0 18px;font-size:10px;letter-spacing:.08em;color:#9FB4CC}
+
+/* ---------- scoreboard: Week 14 Free-For-All ---------- */
+.ffhero{background:linear-gradient(120deg,#102542 0%,#1b3a63 60%,#c8282d 160%);color:#F7EFDB;padding:26px 28px 22px;border-bottom:4px solid #E0A72B;position:relative;overflow:hidden}
+.ffhero:after{content:'FFA';position:absolute;right:-10px;top:-26px;font:400 150px/1 'Alfa Slab One',serif;color:rgba(255,255,255,.05);pointer-events:none}
+.ffk{font-size:11px;letter-spacing:.14em;color:#E0A72B}
+.ffhero h2{font:400 44px/1.05 'Alfa Slab One',serif;margin:6px 0 6px;text-shadow:3px 3px 0 #c8282d}
+.ffhero p{margin:0;max-width:640px;font-size:16px;color:#cfdbea;line-height:1.45}
+.ffboard{background:#F7EFDB;padding:14px 18px 6px}
+.fflane{display:grid;grid-template-columns:34px 64px minmax(0,1fr) 92px 150px 120px;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #102542;margin:0 0 10px;padding:10px 14px;cursor:pointer;font:inherit;color:#102542;box-shadow:4px 4px 0 #102542;transition:transform .12s}
+.fflane:hover{transform:translate(-1px,-1px)}
+.fflane.on{box-shadow:4px 4px 0 #E0A72B;border-color:#E0A72B}
+.fflane.ffout{background:#efe8d6}
+.ffpos{font:400 30px 'Alfa Slab One',serif;color:#c8282d;text-align:center}
+.fflane.ffout .ffpos{color:#A69D85}
+.fflane>img{width:64px;height:46px;object-fit:contain}
+.ffnm{min-width:0;display:block}
+.ffnm b{display:block;font:700 19px/1.15 'Zilla Slab',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffnm i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.08em;color:#6B6455;margin-top:2px}
+.ffbar{display:block;position:relative;height:12px;background:#E4DCC5;margin-top:7px}
+.ffbar u{position:absolute;top:0;bottom:0}
+.ffbar .ffhs{left:0;background:#E0A72B}
+.ffbar .ffpt{background:#c8282d}
+.fflane.ffout .ffbar .ffpt{background:#6b7f99}
+.ffbar s{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#102542;text-decoration:none}
+.ffhsb{font:700 18px 'Courier Prime',monospace;color:#b07d10;text-align:center}
+.ffhsb small{display:block;font-size:8px;letter-spacing:.1em;color:#6B6455}
+.fftot{text-align:right}
+.fftot b{display:block;font:400 30px/1 'Alfa Slab One',serif}
+.fftot i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.04em;color:#6B6455;margin-top:3px}
+.ffodd{text-align:right}
+.ffodd b{display:block;font:400 22px/1 'Alfa Slab One',serif;color:#102542}
+.ffodd i{display:block;font-style:normal;font-size:8.5px;letter-spacing:.1em;color:#6B6455}
+.ffodd em{display:inline-block;margin-top:5px;font-style:normal;font-size:9px;letter-spacing:.08em;padding:2px 6px}
+.ffodd em.y{background:#1f6f5c;color:#fff}.ffodd em.n{background:#C9C2AC;color:#102542}
+.ffcut{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:10px;letter-spacing:.14em;color:#c8282d;font-weight:700}
+.ffcut i{flex:1;border-top:3px dashed #c8282d}
+.ffnote{background:#F7EFDB;padding:2px 18px 14px;font-size:9px;letter-spacing:.08em;color:#6B6455}
+.ffcol{background:#F7EFDB;border-top:2px solid #102542}
+.ffpool{margin:22px 0 0}
+.ffpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;padding:6px 16px}
+.ffpr{display:grid;grid-template-columns:22px 36px minmax(0,1fr) auto 92px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #E4DCC5}
+.ffpr img{width:36px;height:26px;object-fit:contain}
+.ffpk{font-size:11px;font-weight:700;color:#6B6455}
+.ffpr.ffpay .ffpk{color:#c8282d}
+.ffpn b{display:block;font:700 15px 'Zilla Slab',Georgia,serif}
+.ffpn i{display:block;font-style:normal;font-size:8.5px;letter-spacing:.08em;color:#6B6455}
+.ffcut2{font-size:8.5px;letter-spacing:.06em;background:#E0A72B;color:#102542;padding:2px 6px;font-weight:700}
+.ffps{text-align:right}.ffps b{display:block;font:400 20px 'Alfa Slab One',serif}.ffps i{display:block;font-style:normal;font-size:8.5px;color:#6B6455}
+.ffpft{padding:4px 16px 12px;font-size:9px;letter-spacing:.08em;color:#6B6455}
+@media (max-width:760px){
+.ffhero{padding:20px 16px 18px}.ffhero h2{font-size:32px}.ffhero p{font-size:14.5px}
+.ffboard{padding:12px 10px 4px}
+.fflane{grid-template-columns:26px 50px minmax(0,1fr) auto;grid-template-areas:"p h n n" "b b t o";gap:8px 10px;padding:10px;box-shadow:3px 3px 0 #102542}
+.ffpos{grid-area:p;font-size:22px}.fflane>img{grid-area:h;width:44px;height:32px}.ffnm{grid-area:n}.fftot{grid-area:t}.ffodd{grid-area:o}
+.ffnm b{font-size:16px;white-space:normal}.fftot{text-align:left}.fftot b{font-size:24px}.ffodd b{font-size:18px}
+.ffhsb{grid-area:b;font-size:15px}.ffhsb small{font-size:7px}
+.ffpl{grid-template-columns:1fr;padding:4px 10px}.ffpr{grid-template-columns:18px 30px minmax(0,1fr) auto 70px;gap:8px}.ffnote{padding:2px 10px 12px}
+}
+
+.fffield{background:#102542;color:#F7EFDB;padding:12px 18px 14px;border-top:2px solid #E0A72B}
+.fffh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:10px;letter-spacing:.12em;color:#E0A72B;margin-bottom:10px}
+.fffh span:last-child{color:#F7EFDB}
+.ffsds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.ffsd{display:flex;align-items:center;gap:8px;background:#16304F;border:1.5px solid #2C4C78;padding:7px 8px;min-width:0}
+.ffsd.ffcrown{border-color:#E0A72B;background:#1d3a60}
+.ffsd img{width:34px;height:25px;object-fit:contain;flex:none}
+.ffsd span{min-width:0}
+.ffsd b{display:block;font:700 14px 'Zilla Slab',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffsd i{display:block;font-style:normal;font-size:8px;letter-spacing:.06em;color:#9FB4CC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffsd.ffcrown i{color:#E0A72B}
+.ffsn{font:400 18px 'Alfa Slab One',serif;color:#E0A72B;flex:none}
+.ffsd.fftbd{border-style:dashed}
+.ffnote2{font-size:8.5px;letter-spacing:.08em;color:#9FB4CC;margin-top:9px}
+@media (max-width:1100px){.ffsds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.fffield{padding:12px 10px}.ffsds{grid-template-columns:repeat(2,minmax(0,1fr))}}

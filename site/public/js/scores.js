@@ -23,12 +23,12 @@
   var LAST = D.SEASON.regEnd;
   function load(first){
     if(first) return D.api('liveScoring', 'DETAILS=1').then(function(j){ var d = norm(j); S.cur = d ? +d.week : 0; }).catch(function(){}).then(function(){
-      if(!S.w) S.w = Math.min(LAST, D.ffWeek()); if(!S.cur) S.cur = S.w; return route();
+      if(!S.w) S.w = Math.min(Math.max(LAST, S.cur), D.ffWeek()); if(!S.cur) S.cur = S.w; return route();
     });
     return route();
   }
   // weeks MFL hasn't reached yet get the preview view; everything else is a scoreboard
-  function route(){ S.pv = null; if(S.w > S.cur) return preview(); return scores(); }
+  function route(){ S.pv = null; if(S.w > S.cur && S.w !== D.SEASON.ffaWeek) return preview(); return scores(); }
   function scores(){
     var q = 'DETAILS=1' + (S.w && S.w !== S.cur ? '&W=' + S.w : '');
     return D.api('liveScoring', q).then(function(j){
@@ -112,6 +112,7 @@
     $('wkK').textContent = 'SCOREBOARD · ' + status;
     $('wkH').textContent = 'Week ' + S.w;
     $('stat').innerHTML = (live ? '<b class="live">\u25cf LIVE</b> · UPDATES EVERY 30 SEC' : (started ? 'FINAL SCORES' : 'GAMES NOT STARTED')) + ' · ' + D.updated();
+    if(S.w === D.SEASON.ffaWeek){ ffa(d, live, started); cellar(d, live, started); return; }
     if(S.sel < 0 || S.sel >= d.ms.length){ S.sel = 0; if(S.me) d.ms.forEach(function(m, k){ if(m[0].id === S.me || m[1].id === S.me) S.sel = k; }); }
     $('slate').innerHTML = d.ms.map(function(m, k){
       return '<button type="button" class="bug' + (k === S.sel ? ' on' : '') + '" data-m="' + k + '">' + m.map(function(f, i){
@@ -122,6 +123,87 @@
     if(live && hasProj()) track(d);
     matchup(d.ms[S.sel], live, started);
     cellar(d, live, started);
+  }
+
+
+  /* ---------- Week 14 Free-For-All: ranks 7-10 after Week 13 play everyone at once ----------
+     head starts +100 / +50 / 0 / 0; the two best totals (head start included) take the last two playoff spots.
+     Ties: more bench points. Everyone else also plays Week 14 for the penalty pool (top two raw scores). */
+  var FF_BONUS = [100, 50, 0, 0];
+  function ffOrder(){
+    if(S.ffo) return Promise.resolve(S.ffo);
+    if(S.ffoP) return S.ffoP;
+    S.ffoP = D.weeks(D.SEASON.regEnd).then(function(W){
+      var R = {}; D.IDS.forEach(function(id){ R[id] = { w:0, l:0, t:0, pf:0 }; });
+      W.forEach(function(L){ (L || []).forEach(function(x){ var r = R[x.id]; if(!r) return; r.pf += x.s; if(x.res === 'W') r.w++; else if(x.res === 'L') r.l++; else if(x.res === 'T') r.t++; }); });
+      function pct(id){ var r = R[id], g = r.w + r.l + r.t; return g ? (r.w + r.t / 2) / g : 0; }
+      function cmp(a, b){ return pct(b) - pct(a) || R[b].pf - R[a].pf; }
+      var dw = D.DIVS.map(function(d){ return d.ids.filter(function(id){ return D.NAME[id]; }).sort(cmp)[0]; }).filter(Boolean).sort(cmp);
+      var o = dw.concat(D.IDS.filter(function(id){ return dw.indexOf(id) < 0; }).sort(cmp));
+      S.ffo = { order:o, rec:R }; return S.ffo;
+    }).catch(function(){ S.ffoP = null; return null; });
+    return S.ffoP;
+  }
+  function ffSim(T, N, score){
+    var seed = 20261213, rnd = function(){ seed = (seed * 1664525 + 1013904223) >>> 0; return (seed + .5) / 4294967296; };
+    T.forEach(function(t){ t.top2 = 0; t.p1 = 0; t.p2 = 0; });
+    for(var k = 0; k < N; k++){
+      var v = T.map(function(t){ var x = t.mu; if(t.sd > .5){ var u = rnd(), u2 = rnd(); x += t.sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * u2); } return { t:t, x:score(t, x) }; });
+      v.sort(function(a, b){ return b.x - a.x || b.t.bench - a.t.bench; });
+      v[0].t.p1++; if(v[1]) v[1].t.p2++; v[0].t.top2++; if(v[1]) v[1].t.top2++;
+    }
+    T.forEach(function(t){ t.top2 /= N; t.p1 /= N; t.p2 /= N; });
+  }
+  function ffa(d, live, started){
+    var el = $('mu'); $('slate').innerHTML = '';
+    if(!S.ffo){ el.innerHTML = '<div class="ld mono">SETTING THE FREE-FOR-ALL FIELD…</div>'; ffOrder().then(function(o){ if(o) draw(); else el.innerHTML = '<div class="ld mono">COULDN’T SET THE FIELD.</div>'; }); return; }
+    var O = S.ffo.order, R = S.ffo.rec, T = lwTeams({ ms:d.ms.map(function(m){ return m.filter(function(f){ return D.NAME[f.id]; }); }) }), by = {};
+    T.forEach(function(t){ by[t.id] = t; });
+    var fin = started && !live, proj = hasProj() && !fin;
+    // the four Free-For-All teams with their head starts
+    var F = O.slice(6, 10).map(function(id, i){ var t = by[id] || { id:id, s:0, mu:0, sd:0, bench:0 }; t.rk = i + 7; t.hs = FF_BONUS[i]; t.tot = t.s + t.hs; t.ptot = t.mu + t.hs; return t; });
+    if(proj) ffSim(F, 6000, function(t, x){ return x + t.hs; }); else F.forEach(function(t){ t.top2 = 0; });
+    var L = F.slice().sort(function(a, b){ return (started ? b.tot - a.tot : b.ptot - a.ptot) || b.bench - a.bench || a.rk - b.rk; });
+    if(fin) L.forEach(function(t, i){ t.top2 = i < 2 ? 1 : 0; });
+    var mx = Math.max.apply(null, L.map(function(t){ return Math.max(t.tot, t.ptot); }).concat(200)) * 1.06;
+    var rec = function(id){ var r = R[id]; return r ? r.w + '-' + r.l + (r.t ? '-' + r.t : '') : ''; };
+    var pc = function(p){ return p >= .995 ? '>99%' : p <= .005 ? '<1%' : Math.round(p * 100) + '%'; };
+    if(!S.ff || !by[S.ff] || F.every(function(t){ return t.id !== S.ff; })) S.ff = (F.filter(function(t){ return t.id === S.me; })[0] || L[0]).id;
+    var lane = function(t, i){
+      var st = fin ? (i < 2 ? 'ADVANCES' : 'ELIMINATED') : started ? (i < 2 ? 'IN RIGHT NOW' : 'OUT RIGHT NOW') : (i < 2 ? 'PROJECTED IN' : 'PROJECTED OUT');
+      return (i === 2 ? '<div class="ffcut mono"><span>THE CUT LINE</span><i></i><span>TOP TWO ADVANCE</span></div>' : '') +
+        '<button type="button" class="fflane' + (i < 2 ? ' ffin' : ' ffout') + (t.id === S.ff ? ' on' : '') + '" data-ff="' + t.id + '">' +
+        '<span class="ffpos">' + (i + 1) + '</span><img src="' + helm(t.id) + '" alt="">' +
+        '<span class="ffnm"><b>' + esc(D.NAME[t.id]) + '</b><i class="mono">' + t.rk + 'TH AFTER WEEK ' + D.SEASON.regEnd + ' · ' + rec(t.id) + '</i>' +
+        '<span class="ffbar" aria-hidden="true"><u class="ffhs" style="width:' + (t.hs / mx * 100).toFixed(2) + '%"></u><u class="ffpt" style="left:' + (t.hs / mx * 100).toFixed(2) + '%;width:' + (t.s / mx * 100).toFixed(2) + '%"></u>' + (proj ? '<s style="left:' + (Math.min(t.ptot, mx) / mx * 100).toFixed(2) + '%"></s>' : '') + '</span></span>' +
+        '<span class="ffhsb mono">' + (t.hs ? '+' + t.hs + '<small>HEAD START</small>' : '+0<small>NO HEAD START</small>') + '</span>' +
+        '<span class="fftot"><b>' + D.pts(Math.round(t.tot * 100) / 100) + '</b><i class="mono">' + D.pts(t.s) + ' + ' + t.hs + (proj ? ' · PROJ ' + D.pts(Math.round(t.ptot * 10) / 10) : '') + '</i></span>' +
+        '<span class="ffodd">' + (fin ? '' : proj ? '<b>' + pc(t.top2) + '</b><i class="mono">TO ADVANCE</i>' : '') + '<em class="mono ' + (i < 2 ? 'y' : 'n') + '">' + st + '</em></span></button>';
+    };
+    var sel = null; d.ms.forEach(function(m){ m.forEach(function(f){ if(f.id === S.ff) sel = f; }); });
+    var col = '';
+    if(sel){ var r1 = rows(sel, true), b1 = rows(sel, false);
+      col = '<div class="ffcol"><div class="grp mono"><span>' + esc(D.NAME[sel.id]).toUpperCase() + ' · STARTERS</span><span>' + D.pts(r1.sum) + (r1.proj != null ? ' <em>PROJ ' + D.pts(Math.round(r1.proj * 10) / 10) + '</em>' : '') + '</span></div>' + r1.html +
+        (b1.html ? '<button type="button" class="bn mono" data-bench>' + (S.benchOpen ? '▴ HIDE BENCH' : '▾ SHOW BENCH · ' + b1.n) + '<span>' + D.pts(b1.sum) + ' PTS</span></button><div class="bench"' + (S.benchOpen ? '' : ' hidden') + '>' + b1.html + '</div>' : '') + '</div>'; }
+    // the rest of the league plays Week 14 for the penalty pool: top two raw scores
+    var A = T.map(function(t){ return Object.assign({}, t); }); if(proj) ffSim(A, 6000, function(t, x){ return x; });
+    A.sort(function(a, b){ return (started ? b.s - a.s : b.mu - a.mu) || b.bench - a.bench; });
+    var inn = O.slice(0, 6), pool = '<article class="card ffpool"><div class="bar mono"><span>WEEK 14 HIGH SCORE<i class="dcm" style="font-style:normal"> · THE PENALTY POOL PAYS OUT</i></span><span>ALL 12 TEAMS · HEAD STARTS DON’T COUNT</span></div>' +
+      '<div class="ffpl">' + A.map(function(t, i){ var tag = inn.indexOf(t.id) > -1 ? 'IN THE PLAYOFFS' : O.slice(6, 10).indexOf(t.id) > -1 ? 'FREE-FOR-ALL' : 'SEASON OVER';
+        return '<div class="ffpr' + (i < 2 ? ' ffpay' : '') + '"><span class="mono ffpk">' + (i + 1) + '</span><img src="' + helm(t.id) + '" alt=""><span class="ffpn"><b>' + esc(D.SHORT[t.id] || D.NAME[t.id]) + '</b><i class="mono">' + tag + '</i></span>' +
+          (i < 2 ? '<span class="mono ffcut2 dcm">' + (i ? '25%' : '50%') + ' OF THE POOL</span>' : '<span></span>') +
+          '<span class="ffps"><b>' + D.pts(t.s) + '</b>' + (proj ? '<i class="mono">PROJ ' + D.pts(Math.round(t.mu * 10) / 10) + (t.p1 + t.p2 > .005 ? ' · TOP 2 ' + pc(t.p1 + t.p2) : '') + '</i>' : '') + '</span></div>'; }).join('') + '</div>' +
+      '<div class="ffpft mono"><span class="dcm">HALF THE POOL TO THE WEEK’S HIGH SCORE, A QUARTER TO SECOND. HEAD STARTS DON’T COUNT HERE.</span><span class="dcnm">THE WEEK’S TWO BEST RAW SCORES, ALL 12 TEAMS.</span></div></article>';
+    el.innerHTML = '<div class="ffhero"><div class="ffk mono">WEEK ' + S.w + ' · ' + (fin ? 'FINAL' : live ? '● LIVE' : 'BEFORE KICKOFF') + '</div><h2>The Free-For-All</h2><p>Four teams, one week, no opponents. The top two totals, head start included, take the last two playoff spots.</p></div>' +
+      '<div class="ffboard">' + L.map(lane).join('') + '</div>' +
+      (function(){ var pf = O.slice().sort(function(a, b){ return R[b].pf - R[a].pf; })[0], chip = function(id, k, tag){ var dv = D.div(id); return '<div class="ffsd' + (k < 3 ? ' ffcrown' : '') + '"><span class="mono ffsn">' + (k + 1) + '</span><img src="' + helm(id) + '" alt=""><span><b>' + esc(D.SHORT[id] || D.NAME[id]) + '</b><i class="mono">' + rec(id) + ' \u00b7 ' + tag(dv) + '</i></span></div>'; };
+        return '<div class="fffield"><div class="fffh mono"><span>THE FIELD SO FAR</span><span>POINTS TITLE: ' + esc((D.SHORT[pf] || D.NAME[pf]).toUpperCase()) + ' \u00b7 ' + (Math.round(R[pf].pf * 100) / 100).toLocaleString('en-US') + ' PTS</span></div><div class="ffsds">' +
+          O.slice(0, 3).map(function(id, k){ return chip(id, k, function(dv){ return '\u2654 ' + (dv ? dv.name.toUpperCase() : 'DIV CHAMP'); }); }).join('') +
+          O.slice(3, 6).map(function(id, k){ return chip(id, k + 3, function(){ return 'BEST RECORD'; }); }).join('') +
+          '<div class="ffsd fftbd"><span class="mono ffsn">+2</span><span><b>Free-For-All</b><i class="mono">TOP TWO JOIN THEM</i></span></div></div><div class="ffnote2 mono">SEEDS 1\u20133 PICK THEIR FIRST-ROUND OPPONENTS IN ORDER. THE TWO UNPICKED TEAMS PLAY EACH OTHER AS SEEDS 4\u20135.</div></div>'; })() +
+      '<div class="ffnote mono">7TH GETS +100, 8TH GETS +50. TIES GO TO MORE BENCH POINTS.' + (proj ? ' ODDS: SAME PROJECTIONS AS THE WIN PROBABILITY, SIMULATED 6,000 TIMES.' : '') + ' TAP A TEAM FOR ITS LINEUP.</div>' +
+      col + pool;
+    wantStats([sel || d.ms[0][0], sel || d.ms[0][0]]);
   }
 
   /* ---------- Cellar Watch: who pays the weekly low-score fine (Weeks 1-13) ----------
@@ -157,17 +239,17 @@
     var top = L.slice(0, 5), mx = Math.max(.01, top[0].p);
     var rows = top.map(function(t, i){
       return '<div class="lwr' + (t === now ? ' lwnow' : '') + '"><i class="mono">' + (i + 1) + '</i><img src="' + helm(t.id) + '" alt=""><div class="lwn"><b>' + esc(D.SHORT[t.id] || t.id) + (t === now && !fin ? '<em class="mono">HOLDS THE LOW</em>' : '') + '</b><small class="mono">' + (fin ? 'FINAL ' + D.pts(t.s) + ' · BENCH ' + D.pts(Math.round(t.bench * 100) / 100) : 'NOW ' + D.pts(t.s) + (sim ? ' · PROJ ' + D.pts(Math.round(t.mu * 10) / 10) : '')) + '</small>' +
-        (fin ? '' : '<div class="lwbar"><u style="width:' + (t.p / mx * 100).toFixed(1) + '%"></u></div>') + '</div><span class="lwp">' + (fin ? (i ? D.pts(t.s) : '$' + fine) : lpct(t.p)) + '</span></div>'; }).join('');
+        (fin ? '' : '<div class="lwbar"><u style="width:' + (t.p / mx * 100).toFixed(1) + '%"></u></div>') + '</div><span class="lwp">' + (fin ? (i ? D.pts(t.s) : '<i class="dcm" style="font-style:normal">$' + fine + '</i><i class="dcnm" style="font-style:normal">LOW</i>') : lpct(t.p)) + '</span></div>'; }).join('');
     var rest = L.slice(5).map(function(t){ return esc((D.SHORT[t.id] || t.id).toUpperCase()) + ' ' + (fin ? D.pts(t.s) : lpct(t.p)); }).join(' · ');
     // this season's fines (weeks before this one), plus this week's if it's final
     var paid = {}, nPaid = 0; (Array.isArray(S.lows) ? S.lows : []).forEach(function(x){ if(x.w < S.w || (x.w === S.w && fin)){ paid[x.id] = (paid[x.id] || 0) + 1; nPaid++; } });
     var shame = Object.keys(paid).sort(function(a, b){ return paid[b] - paid[a]; }).map(function(id){ return '<em><img src="' + helm(id) + '" alt="">' + esc((D.SHORT[id] || id).toUpperCase()) + ' <i>×' + paid[id] + '</i></em>'; }).join('');
-    var side = '<div class="lwbx"><div class="mono">' + (fin ? 'PAYS THE $' + fine : 'HOLDING THE LOW RIGHT NOW') + '</div><div class="lwv"><img src="' + helm(now.id) + '" alt="">' + esc(D.SHORT[now.id]) + ' · ' + D.pts(now.s) + '</div>' +
+    var side = '<div class="lwbx"><div class="mono">' + (fin ? 'TOOK THE LOW' : 'HOLDING THE LOW RIGHT NOW') + '</div><div class="lwv"><img src="' + helm(now.id) + '" alt="">' + esc(D.SHORT[now.id]) + ' · ' + D.pts(now.s) + '</div>' +
         '<p>' + (fin ? esc(D.NAME[now.id]) + ' had the lowest score of Week ' + S.w + '.' : (live ? lwLeft(d, now.id) : 'Games haven’t started.') + (sim ? ' Projected to finish at ' + D.pts(Math.round(now.mu * 10) / 10) + '.' : '')) + '</p></div>' +
       (sim ? '<div class="lwbx"><div class="mono">PROJECTED LOW SCORE</div><div class="lwv">≈ ' + Math.round(sim.med) + '</div><p>In 9 of 10 simulations the week’s low lands under ' + Math.round(sim.hi) + '. Clear that and you’re almost certainly safe.</p></div>' : '') +
-      (nPaid ? '<div class="lwbx"><div class="mono">PENALTY POOL · ' + D.Y + '</div><div class="lwv">$' + (nPaid * fine).toLocaleString('en-US') + '</div><div class="lwsh">' + shame + '</div></div>' : '');
+      (nPaid ? '<div class="lwbx dcm"><div class="mono">PENALTY POOL · ' + D.Y + '</div><div class="lwv">$' + (nPaid * fine).toLocaleString('en-US') + '</div><div class="lwsh">' + shame + '</div></div>' : '');
     el.hidden = false;
-    el.innerHTML = '<div class="lwh mono"><span>CELLAR WATCH · ' + (fin ? 'WHO PAID THE $' + fine : 'WHO PAYS THE $' + fine) + '</span><span>WEEK ' + S.w + (live ? ' · LIVE' : fin ? ' · FINAL' : ' · BEFORE KICKOFF') + '</span></div>' +
+    el.innerHTML = '<div class="lwh mono"><span>CELLAR WATCH · ' + (fin ? 'WHO TOOK THE LOW' : 'WHO TAKES THE LOW') + '<i class="dcm" style="font-style:normal"> · $' + fine + ' FINE</i>' + '</span><span>WEEK ' + S.w + (live ? ' · LIVE' : fin ? ' · FINAL' : ' · BEFORE KICKOFF') + '</span></div>' +
       '<div class="lwb"><div class="lwl">' + rows + (rest ? '<div class="lwrest mono">' + (fin ? 'EVERYONE ELSE: ' : 'EVERYONE ELSE: ') + rest + '</div>' : '') +
       (fin ? '' : '<div class="lwk mono">ODDS OF FINISHING LAST · SAME MODEL AS WIN PROBABILITY · TIES: FEWER BENCH POINTS PAYS</div>') + '</div><div class="lws">' + side + '</div></div>';
   }
@@ -318,6 +400,7 @@
     if(g){ S.sel = +g.getAttribute('data-m'); draw(); history.replaceState(null, '', D.href('scores', 'w=' + S.w + '&m=' + S.sel)); return; }
     var w = e.target.closest('[data-w]');
     if(w){ e.preventDefault(); S.w = +w.getAttribute('data-w'); S.sel = -1; S.data = null; S.pv = null; $('mu').innerHTML = '<div class="ld mono">LOADING WEEK ' + S.w + '\u2026</div>'; weeks(); history.replaceState(null, '', D.href('scores', 'w=' + S.w)); load(); return; }
+    var ff = e.target.closest('[data-ff]'); if(ff){ S.ff = ff.getAttribute('data-ff'); S.benchOpen = false; draw(); return; }
     if(e.target.closest('[data-bench]')){ S.benchOpen = !S.benchOpen; draw(); }
   });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && isLive() && Date.now() - (S.at || 0) > 10000) load(); });

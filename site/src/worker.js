@@ -572,7 +572,9 @@ export default {
         await env.DC.put('c:' + key, t);
         return json({ ok: true });
       }
-      const v = env.DC && await env.DC.get('c:' + key);
+      let v = env.DC && await env.DC.get('c:' + key);
+      // the books are for signed-in members; everyone else only gets next year's traded auction dollars and who took each low score
+      if (key === 'finance' && v) { const s = await session(req, env); if (!(s && (s.f || isMedia(s)))) { try { const f = JSON.parse(v); v = JSON.stringify({ future: f.future || [], penalties: (f.penalties || []).map(p => ({ week: p.week, name: p.name || '', fid: p.fid || '' })) }); } catch (e) { v = 'null'; } } }
       return new Response(v || 'null', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     }
     // ---- Commish health check: is every feed answering, and is the saved MFL login still good? ----

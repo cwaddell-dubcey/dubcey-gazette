@@ -189,12 +189,17 @@
     penalties:Array.from({ length:13 }, function(_, i){ return { week:i + 1, name:i === 0 ? 'Wad of Hell' : i === 1 ? 'The Scallywags' : '', btc:i === 0 ? '0.00052' : i === 1 ? '0.00048' : '' }; }) };
   function legacy(){ return Promise.resolve(D.LOCAL ? DEMO : null); }
 
-  Promise.all([D.shell('finances'), D.content('finance')]).then(function(r){
+  var GATE = D.shell('finances').then(function(me){ if(me && (me.franchise || me.media)) return me;
+    $('fin').innerHTML = '<article class="card dclock"><div class="mono" style="font-size:10px;letter-spacing:.12em;color:#6B6455">THE BOOKS</div><h2>Owners only</h2><p>Dues, fines, the penalty pool and payouts are for league members. Sign in to open the books.</p><button class="btn" type="button" data-fsign>SIGN IN</button></article>';
+    var ft = $('ftabs'); if(ft) ft.innerHTML = ''; var fp = $('px'); if(fp) fp.innerHTML = '';
+    var b = document.querySelector('[data-fsign]'), hb = document.querySelector('#who .btn'); if(b && hb) b.addEventListener('click', function(){ hb.click(); });
+    throw 'out'; });
+  Promise.all([GATE, D.content('finance')]).then(function(r){
     S.edit = !!(r[0] && r[0].commish);
     if(r[1] && r[1].payouts){ S.F = r[1]; S.from = 'kv'; return; }
     return legacy().then(function(f){ S.F = convert(f); S.from = f ? 'legacy' : 'seed'; });
-  }).then(function(){ var F = S.F; F.dues = F.dues || {}; F.luxTax = F.luxTax || {}; F.expenses = F.expenses || []; F.payouts = F.payouts || seed().payouts; F.penalties = F.penalties && F.penalties.length ? F.penalties : seed().penalties; draw(); });
-  prices(); setInterval(prices, 60000);
+  }).then(function(){ var F = S.F; F.dues = F.dues || {}; F.luxTax = F.luxTax || {}; F.expenses = F.expenses || []; F.payouts = F.payouts || seed().payouts; F.penalties = F.penalties && F.penalties.length ? F.penalties : seed().penalties; draw(); }).catch(function(e){ if(e !== 'out') throw e; });
+  GATE.then(function(){ prices(); setInterval(prices, 60000); }).catch(function(){});
   D.futureFromTrades().then(function(a){ S.auto = a; if(S.F) draw(); });
   D.api('liveScoring').then(function(j){ var w = Math.min(13, num(j && j.liveScoring && j.liveScoring.week)); if(!w) return []; return D.lowScores(w); }).then(function(L){
     var r = null; (L || []).forEach(function(x){ if(x.top && x.top.s > 0 && (!r || x.top.s > r.s)) r = { w:x.w, id:x.top.id, s:x.top.s }; });
