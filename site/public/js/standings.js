@@ -14,6 +14,8 @@
   window.addEventListener('hashchange', function(){ SV = hv(); sv(); });
 
   var SIMS = 10000;
+  var SD = null;
+  function seedTag(id){ var i = SD.order.indexOf(id); return i < 3 ? '<i class="dlead mono">\u2654 DIV CHAMP \u00b7 ' + (i + 1) + ' SEED</i>' : i < 6 ? '<i class="dlead mono stin">IN \u00b7 ' + (i + 1) + ' SEED</i>' : i < 10 ? '<i class="dlead mono stffa">FREE-FOR-ALL \u00b7 ' + (i + 1) + 'TH</i>' : '<i class="dlead mono stout">ELIMINATED</i>'; }
   function odds(){
     if(OD){ drawOdds(); return; }
     D.oddsLoad().then(function(d){ OD = D.oddsRun(d, null, SIMS); drawOdds(); })
@@ -23,7 +25,7 @@
   function heat(p){ return p <= 0 ? '' : ' style="background:rgba(16,37,66,' + (.06 + p * .82).toFixed(2) + ');color:' + (p > .45 ? '#F7EFDB' : '#102542') + '"'; }
   function drawOdds(){
     var O = OD, L = O.list;
-    if(!O.left){ $('vodds').innerHTML = '<div class="card"><div class="ld mono">THE REGULAR SEASON IS OVER. SEE SCHEDULE \u2192 PLAYOFF PICTURE.</div></div>'; return; }
+    if(!O.left){ titleOdds(); return; }
     var bub = L.filter(function(t){ return t.po > .2 && t.po < .8; }).sort(function(a, b){ return Math.abs(a.po - .5) - Math.abs(b.po - .5); })[0];
     var lock = L[0], dv = D.DIVS.map(function(d){ var m = L.filter(function(t){ return d.ids.indexOf(t.id) > -1; }).sort(function(a, b){ return b.div - a.div; }); return { d:d, t:m[0], two:m[1] }; });
     $('vodds').innerHTML = '<div class="pwh">' +
@@ -37,6 +39,49 @@
         '<span class="oc mono"' + heat(t.div) + '>' + pc(t.div) + '</span><span class="oc mono px"' + heat(t.seed[0]) + '>' + pc(t.seed[0]) + '</span>' +
         '<span class="oc mono"' + heat(t.ffa) + ' title="' + (t.ffa ? 'Wins the Free-For-All ' + pc(t.ffaIn) + ' of the time it lands there' : '') + '">' + pc(t.ffa) + '</span></a>'; }).join('') +
       '<div class="fnote mono"><span>MAKE PLAYOFFS INCLUDES WINNING A WEEK 14 FREE-FOR-ALL SPOT</span><span>PROJ/WK = HALF SEASON AVERAGE, HALF THIS WEEK\u2019S BEST PROJECTED LINEUP</span><span>DIVISION WINNERS ARE SEEDS 1\u20133 AND PICK THEIR OPPONENTS \u00b7 TIES GO TO TOTAL POINTS</span></div></article>';
+  }
+
+  /* ---------- after Week 13: odds to win the Dubcey Bowl ----------
+     each team's week ~ normal(average of its last 6 weeks, spread of its season). The bracket follows the rules;
+     picks not made yet are guessed as "take the weakest team left" (by that average). Finished games keep their real result. */
+  function titleOdds(){
+    var el = $('vodds'); el.innerHTML = '<div class="card"><div class="ld mono">RUNNING THE BRACKET 10,000 TIMES…</div></div>';
+    Promise.all([D.bracket(), D.weeks(D.SEASON.regEnd)]).then(function(X){
+      var B = X[0], W = X[1]; if(!B) throw 0;
+      var M = {}; D.IDS.forEach(function(id){ var s = []; W.forEach(function(L){ (L || []).forEach(function(r){ if(r.id === id) s.push(r.s); }); }); var last = s.slice(-6), mu = last.reduce(function(a, x){ return a + x; }, 0) / Math.max(1, last.length), all = s.reduce(function(a, x){ return a + x; }, 0) / Math.max(1, s.length), sd = Math.sqrt(s.reduce(function(a, x){ return a + (x - all) * (x - all); }, 0) / Math.max(1, s.length - 1)) || 100; M[id] = { mu:mu, sd:sd }; });
+      var seed = 20261208, rnd = function(){ seed = (seed * 1664525 + 1013904223) >>> 0; return (seed + .5) / 4294967296; };
+      var g = function(id){ var u = rnd(), v = rnd(); return M[id].mu + M[id].sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v); };
+      var C = {}; B.order.slice(0, 10).forEach(function(id){ C[id] = { inn:0, sf:0, fn:0, win:0 }; });
+      var N = 10000, weak = function(L){ return L.slice().sort(function(a, b){ return M[a].mu - M[b].mu; })[0]; };
+      function play(a, b, done){ if(done) return done; return g(a) >= g(b) ? a : b; }
+      for(var k = 0; k < N; k++){
+        var seeds = B.seeds.slice(0, 6), ff;
+        if(B.ffIn.length === 2) ff = B.ffIn; else ff = B.ffa.map(function(x){ return { id:x.id, rk:x.rk, t:g(x.id) + x.hs }; }).sort(function(a, b){ return b.t - a.t; }).slice(0, 2).sort(function(a, b){ return a.rk - b.rk; }).map(function(x){ return x.id; });
+        seeds = seeds.concat(ff); seeds.forEach(function(id){ C[id].inn++; });
+        var pool = seeds.slice(3), picks = [];
+        for(var i = 0; i < 3; i++){ var p = B.picks[i] && pool.indexOf(B.picks[i]) > -1 ? B.picks[i] : weak(pool); picks.push(p); pool = pool.filter(function(x){ return x !== p; }); }
+        var un = pool.sort(function(a, b){ return seeds.indexOf(a) - seeds.indexOf(b); });
+        var r1 = [0, 1, 2].map(function(i){ var real = B.R1[i] && B.R1[i].a === seeds[i] && B.R1[i].b === picks[i] ? B.R1[i].win : ''; return play(seeds[i], picks[i], real); });
+        var r4real = B.R1[3] && B.R1[3].a === un[0] && B.R1[3].b === un[1] ? B.R1[3].win : ''; r1.push(play(un[0], un[1], r4real));
+        r1.forEach(function(id){ C[id].sf++; });
+        var rank = function(id){ var i = seeds.indexOf(id); return i < 3 ? i : un.indexOf(id) > -1 ? 3 + un.indexOf(id) : 10 + i; };
+        var rem = r1.slice().sort(function(a, b){ return rank(a) - rank(b); }), top = rem[0], opp = B.raw.sf && rem.indexOf(B.raw.sf) > 0 && top === B.sfTop ? B.raw.sf : weak(rem.slice(1)), oth = rem.filter(function(x){ return x !== top && x !== opp; });
+        var s1 = play(top, opp, B.SF[0].a === top && B.SF[0].b === opp ? B.SF[0].win : ''), s2 = play(oth[0], oth[1], B.SF[1].win && [oth[0], oth[1]].indexOf(B.SF[1].win) > -1 ? B.SF[1].win : '');
+        C[s1].fn++; C[s2].fn++;
+        C[play(s1, s2, B.champ && [s1, s2].indexOf(B.champ) > -1 ? B.champ : '')].win++;
+      }
+      var L = Object.keys(C).map(function(id){ var c = C[id]; return { id:id, seed:B.seeds.indexOf(id) + 1, ffa:B.seeds.indexOf(id) < 0 || B.seeds.indexOf(id) > 5, inn:c.inn / N, sf:c.sf / N, fn:c.fn / N, win:c.win / N, mu:M[id].mu }; }).filter(function(t){ return t.inn > 0; }).sort(function(a, b){ return b.win - a.win || b.fn - a.fn; });
+      var fav = L[0], dog = L.filter(function(t){ return !t.ffa; }).slice().sort(function(a, b){ return a.win - b.win; })[0];
+      el.innerHTML = '<div class="pwh"><div class="pwc top"><span class="mono">FAVORITE · ' + esc(D.bowl().toUpperCase()) + '</span><img src="' + helm(fav.id) + '" alt=""><b>' + esc(D.NAME[fav.id]) + '</b><i class="mono">' + pc(fav.win) + ' TO WIN IT ALL</i></div>' +
+        '<div class="pwc"><span class="mono">LONGEST SHOT IN THE FIELD</span><img src="' + helm(dog.id) + '" alt=""><b>' + esc(D.SHORT[dog.id]) + '</b><i class="mono">' + pc(dog.win) + ' TO WIN IT ALL</i></div>' +
+        '<div class="pwc"><span class="mono">' + (B.ffIn.length === 2 ? 'THE FIELD IS SET' : 'FREE-FOR-ALL · TO GET IN') + '</span>' + (B.ffIn.length === 2 ? '<i class="mono odv">8 TEAMS · PICKS ' + B.picks.length + ' OF 3 MADE</i>' : B.ffa.map(function(x){ var t = C[x.id]; return '<i class="mono odv"><img src="' + helm(x.id) + '" alt="">' + esc(D.SHORT[x.id]).toUpperCase() + ' ' + pc(t.inn / N) + '</i>'; }).join('')) + '</div></div>' +
+        '<article class="card pwt"><div class="bar mono"><span>TITLE ODDS · ' + esc(D.bowl().toUpperCase()) + '</span><span>' + N.toLocaleString('en-US') + ' SIMULATED BRACKETS</span></div>' +
+        '<div class="odr tdr hd mono"><span></span><span>TEAM</span><span>SEED</span><span class="px">AVG/WK</span><span>MAKE PLAYOFFS</span><span>SEMIFINALS</span><span class="px">REACH THE BOWL</span><span>WIN THE BOWL</span></div>' +
+        L.map(function(t){ return '<a class="odr tdr' + (t.id === ME ? ' me' : '') + '" href="' + D.href('teams', 'f=' + t.id) + '"><img src="' + helm(t.id) + '" alt=""><span class="tn2"><b>' + esc(D.NAME[t.id]) + '</b>' + D.divTag(t.id) + '</span><span class="mono">' + (t.ffa ? 'FFA' : t.seed) + '</span><span class="mono px">' + Math.round(t.mu) + '</span>' +
+          '<span class="oc mono"' + heat(t.inn) + '>' + pc(t.inn) + '</span><span class="oc mono"' + heat(t.sf) + '>' + pc(t.sf) + '</span><span class="oc mono px"' + heat(t.fn) + '>' + pc(t.fn) + '</span>' +
+          '<span class="opw"><span class="opb"><i class="' + (t.win >= .25 ? 'hi' : t.win >= .1 ? 'md' : 'lo') + '" style="width:' + Math.min(100, t.win / Math.max(.01, fav.win) * 100).toFixed(1) + '%"></i></span><b class="mono">' + pc(t.win) + '</b></span></a>'; }).join('') +
+        '<div class="fnote mono"><span>AVG/WK = LAST SIX WEEKS</span><span>PICKS NOT MADE YET ARE GUESSED: EACH CHAMPION TAKES THE WEAKEST TEAM LEFT</span><span>FINISHED GAMES COUNT AS PLAYED · <a href="' + D.href('bracket') + '">THE BRACKET →</a></span></div></article>';
+    }).catch(function(){ el.innerHTML = '<div class="card"><div class="ld mono">TITLE ODDS AREN’T AVAILABLE RIGHT NOW.</div></div>'; });
   }
   function power(){
     if(PR){ drawPower(); return; }
@@ -86,9 +131,9 @@
     function row(x, inDiv){
       var d = x.pf - x.pa, mv = x.rk - x.prk;
       return '<a class="sr' + '' + (x.id === ME ? ' me' : '') + '" data-id="' + x.id + '" href="' + D.href('teams', 'f=' + x.id) + '">' +
-        '<span class="rk">' + x.rk + '</span><span class="tn2"><img src="' + helm(x.id) + '" alt=""><span class="nm4"><b>' + esc(D.NAME[x.id]) + '</b>' + (inDiv !== undefined ? '<span class="tg4">' + (inDiv ? '<i class="dlead mono">DIV LEADER</i>' : '') + ((x.dw || x.dl) ? '<i class="dvr mono">' + x.dw + '-' + x.dl + ' DIV</i>' : '') + '</span>' : '') + '</span></span>' +
-        '<span class="wl">' + x.w + '-' + x.l + (x.t ? '-' + x.t : '') + '</span><span>' + x.pct.toFixed(3).replace(/^0/, '') + '</span><span>' + D.pts(x.pf) + '</span><span>' + D.pts(x.pa) + '</span>' +
-        '<span class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '\u2212') + D.pts(Math.abs(d)) + '</span><span class="' + (/^W/.test(x.strk) ? 'up' : /^L/.test(x.strk) ? 'dn' : '') + '">' + esc(x.strk || '\u2013') + '</span>' +
+        '<span class="rk">' + x.rk + '</span><span class="tn2"><img src="' + helm(x.id) + '" alt=""><span class="nm4"><b>' + esc(D.NAME[x.id]) + '</b>' + (inDiv !== undefined ? '<span class="tg4">' + (SD && SD.done ? seedTag(x.id) : inDiv ? '<i class="dlead mono">DIV LEADER</i>' : '') + ((x.dw || x.dl) ? '<i class="dvr mono">' + x.dw + '-' + x.dl + ' DIV</i>' : '') + '</span>' : '') + '</span></span>' +
+        '<span class="wl">' + x.w + '-' + x.l + (x.t ? '-' + x.t : '') + '</span><span>' + x.pct.toFixed(3).replace(/^0/, '') + '</span><span>' + D.ptsC(x.pf) + '</span><span>' + D.ptsC(x.pa) + '</span>' +
+        '<span class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '\u2212') + D.ptsC(Math.abs(d)) + '</span><span class="' + (/^W/.test(x.strk) ? 'up' : /^L/.test(x.strk) ? 'dn' : '') + '">' + esc(x.strk || '\u2013') + '</span>' +
         (hasEff ? '<span>' + (x.eff != null ? x.eff.toFixed(1) + '%' : '\u2013') + '</span>' : '') + (hasFaab ? '<span>' + esc(String(x.faab).replace('.00', '')) + '</span>' : '') +
         '</a>';
     }
@@ -101,12 +146,13 @@
       } else {
         $('tbl').innerHTML = '<div class="bar mono"><span>REGULAR SEASON</span>' + tg + '<span></span></div>' + D.DIVS.map(function(d){
           var L = T.filter(function(x){ return d.ids.indexOf(x.id) > -1; });
-          var lead = L[0]; return D.divBanner(d, lead ? '<span class="mono">LEADER</span><img src="' + helm(lead.id) + '" alt=""><b>' + esc(D.SHORT[lead.id]) + '</b><i class="mono">' + lead.w + '-' + lead.l + '</i>' : '') + '<div class="sr hd mono">' + cols + '</div>' + L.map(function(x, i){ return row(x, i === 0); }).join('');
+          var lead = L[0]; return D.divBanner(d, lead ? '<span class="mono">' + (SD && SD.done ? '\u2654 CHAMPION' : 'LEADER') + '</span><img src="' + helm(lead.id) + '" alt=""><b>' + esc(D.SHORT[lead.id]) + '</b><i class="mono">' + lead.w + '-' + lead.l + '</i>' : '') + '<div class="sr hd mono">' + cols + '</div>' + L.map(function(x, i){ return row(x, i === 0); }).join('');
         }).join('') + note;
       }
       [].forEach.call(document.querySelectorAll('#tbl [data-id="' + ME + '"]'), function(el){ el.classList.add('me'); });
     }
     table();
+    D.seeds().then(function(z){ if(z && z.done){ SD = z; table(); } });
     $('tbl').addEventListener('click', function(e){ var b = e.target.closest('[data-v]'); if(b){ view = b.getAttribute('data-v'); table(); } });
 
     // power rankings

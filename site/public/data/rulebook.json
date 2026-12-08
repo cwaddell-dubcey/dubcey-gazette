@@ -21,6 +21,16 @@
         "h": "Tiebreaker.",
         "t": "A tied score in any weekly result (a head-to-head game, the weekly low score, the Week 14 Free-For-All or a playoff game) is broken by bench points that week. More bench points wins, except for the low score, where the team with fewer bench points pays.",
         "v": "Bench pts"
+      },
+      {
+        "h": "Rivalry Week.",
+        "t": "Week 13, the last week of the regular season, is Rivalry Week.",
+        "v": "Week 13"
+      },
+      {
+        "h": "Season payouts.",
+        "t": "The net payout pool (dues plus the luxury pool, minus expenses) is paid by placement: Winner 40%, Runner Up 15%, 3rd Place 5%, Division Winners 15% (5% each), Most Points in Weeks 1–13 6%, Weekly High Score 13% (1% for the top score in each of Weeks 1–13) and Rivalry Week 6% (1% to each Week 13 winner).",
+        "v": "100%"
       }
     ],
     "lineups": [],

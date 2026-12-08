@@ -134,7 +134,7 @@
     var sk = S.sort, big = sk === 'p' ? 'p' : sk;
     $('plist').innerHTML = '<div class="pmsort mono"><span>SORT</span>' + C.map(function(c){ return '<button type="button" data-sort="' + c[0] + '" class="' + (c[0] === sk ? 'on' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (R.map(function(r){
-        var line = C.filter(function(c){ return c[0] !== big && c[0] !== 'p' && val(r, c[0]) != null; }).slice(0, 4).map(function(c){ return '<span><b>' + fmt(val(r, c[0]), c[0], r) + '</b> ' + SH[c[0]] + '</span>'; }).join('');
+        var line = C.filter(function(c){ return c[0] !== big && c[0] !== 'p' && val(r, c[0]) != null && !(c[0] === 'proj' && !val(r, c[0])); }).slice(0, 4).map(function(c){ return '<span><b>' + fmt(val(r, c[0]), c[0], r) + '</b> ' + SH[c[0]] + '</span>'; }).join('');
         return '<div class="pm"><span class="pos ' + esc(r.pos) + '">' + esc(r.pos || '\u2013') + '</span>' +
           '<button type="button" class="pmn" data-card="' + esc(r.id) + '"><b>' + esc(r.n) + D.ij(r.id) + (S.bait && S.bait[r.id] ? '<span class="blk mono">BLOCK</span>' : '') + '</b><i class="mono">' + D.tlogo(r.tm) + esc(r.tm) + (sk !== 'p' ? ' \u00b7 ' + D.pts(r.p) + ' PTS' : '') + '</i>' + (line ? '<u class="mono">' + line + '</u>' : '') + '</button>' +
           '<div class="pmv"><b>' + fmt(val(r, big), big, r) + '</b><span class="mono">' + SH[big] + '</span></div>' + (S.me ? star(r.id) : '<span></span>') +
@@ -267,6 +267,7 @@
   $('wt').addEventListener('change', function(){ S.wt = +this.value; if(S.wf > S.wt) S.wf = S.wt; list(); });
   $('tmf').addEventListener('change', function(){ S.tmf = this.value; list(); });
   $('ownf').addEventListener('change', function(){ S.fa = this.value; list(); });
+  $('pfx').addEventListener('click', function(){ var o = document.body.classList.toggle('pfo'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); this.textContent = o ? 'FILTERS \u25b4' : 'FILTERS \u25be'; });
   $('lim').addEventListener('change', function(){ S.lim = +this.value; list(); });
   document.addEventListener('click', function(e){
     var wt = e.target.closest('[data-watch]'); if(wt){ var wid = wt.getAttribute('data-watch'), on = S.watch[wid]; if(on) delete S.watch[wid]; else S.watch[wid] = 1; list();

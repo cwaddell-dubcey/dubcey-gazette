@@ -52,6 +52,44 @@
   }
 
   function inp(path, val, o){ o = o || {}; return S.edit ? '<input class="fin' + (o.cls ? ' ' + o.cls : '') + '" data-f="' + esc(path) + '" value="' + esc(val) + '"' + (o.num ? ' inputmode="decimal"' : '') + ' placeholder="' + esc(o.ph || '') + '">' : '<span class="fv' + (o.cls ? ' ' + o.cls : '') + '">' + esc(o.show != null ? o.show : val || '\u2014') + '</span>'; }
+
+  /* ---------- who has earned each payout ----------
+     Winner / Runner Up / 3rd Place come from the bracket (Week 17). Everything else is set by Weeks 1–13:
+     Division Winners split 3 ways, Most Points (Weeks 1–13), Weekly High Score = 1 share per week (Weeks 1–13),
+     Rivalry Week = 1 share per Week 13 winner. Updates as each week's results come in. */
+  function awardsLoad(){
+    var REG = D.SEASON.regEnd, RW = D.SEASON.rivalryWeek || REG;
+    return Promise.all([D.weeks(REG), D.bracket().catch(function(){ return null; }), D.doneWeek().catch(function(){ return { w:0 }; })]).then(function(X){
+      var W = X[0], B = X[1], done = Math.min(REG, X[2].w || 0), A = {};
+      var hi = []; W.forEach(function(L, i){ if(i + 1 > done || !L || !L.length) return; var t = L.slice().sort(function(a, b){ return b.s - a.s || b.bench - a.bench; })[0]; if(t && t.s > 0) hi.push({ id:t.id, note:'WK ' + (i + 1) + ' · ' + D.pts(t.s) }); });
+      A.high = { units:REG, got:hi, pend:REG - hi.length + ' WEEK' + (REG - hi.length === 1 ? '' : 'S') + ' TO GO' };
+      var rv = done >= RW ? (W[RW - 1] || []).filter(function(r){ return r.res === 'W'; }).map(function(r){ return { id:r.id, note:'WK ' + RW + ' WIN' }; }) : [];
+      A.rival = { units:6, got:rv, pend:rv.length ? '' : 'WEEK ' + RW };
+      var reg = B && B.regDone;
+      A.div = { units:3, got:reg ? B.seeds.slice(0, 3).map(function(id){ var d = D.div(id); return { id:id, note:d ? d.name.toUpperCase() : 'DIVISION' }; }) : [], pend:reg ? '' : 'AFTER WEEK ' + REG };
+      A.pts = { units:1, got:reg ? [{ id:B.pf, note:D.pts(Math.round(B.rec[B.pf].pf * 100) / 100) + ' PTS' }] : [], pend:reg ? '' : 'AFTER WEEK ' + REG };
+      var lose = function(g){ return g && g.win ? (g.win === g.a ? g.b : g.a) : ''; };
+      A.win = { units:1, got:B && B.champ ? [{ id:B.champ, note:D.bowl().toUpperCase() }] : [], pend:'WEEK 17' };
+      A.run = { units:1, got:B && B.champ ? [{ id:lose(B.FN), note:'RUNNER UP' }] : [], pend:'WEEK 17' };
+      A.third = { units:1, got:B && B.third ? [{ id:B.third, note:'3RD PLACE GAME' }] : [], pend:'WEEK 17' };
+      S.aw = A; if(S.F) draw();
+    }).catch(function(){});
+  }
+  function awardOf(label){ var l = String(label || '').toLowerCase(), A = S.aw || {};
+    return /runner/.test(l) ? A.run : /3rd|third/.test(l) ? A.third : /winner/.test(l) && /division/.test(l) ? A.div : /winner|champ/.test(l) ? A.win : /most points/.test(l) ? A.pts : /high/.test(l) ? A.high : /rival/.test(l) ? A.rival : null; }
+  function awardCell(p, amt){
+    var a = awardOf(p.label); if(!a) return '';
+    var per = amt / a.units, by = {};
+    a.got.forEach(function(g){ (by[g.id] = by[g.id] || { n:0, notes:[] }); by[g.id].n++; by[g.id].notes.push(g.note); });
+    var chips = Object.keys(by).map(function(id){ var x = by[id]; return '<span class="faw"><img src="' + D.helm(id) + '" alt=""><b>' + esc(D.SHORT[id] || D.NAME[id]) + (x.n > 1 ? ' ×' + x.n : '') + '</b><em class="mono">' + money(per * x.n) + '</em><i class="mono">' + esc(x.n > 1 && /^WK \d+/.test(x.notes[0]) ? 'WKS ' + x.notes.map(function(t){ return t.split(' ')[1]; }).join(', ') : x.notes.join(' · ')) + '</i></span>'; }).join('');
+    var left = a.units - a.got.length;
+    return '<div class="faws">' + chips + (left > 0 && a.pend ? '<span class="faw fawp mono">' + (a.units > 1 && a.got.length ? left + ' OF ' + a.units + ' LEFT · ' : '') + esc(a.pend) + '</span>' : '') + '</div>';
+  }
+  function earned(net){
+    var T = {}; (S.F.payouts || []).forEach(function(p){ var a = awardOf(p.label); if(!a) return; var per = net * num(p.pct) / 100 / a.units; a.got.forEach(function(g){ T[g.id] = (T[g.id] || 0) + per; }); });
+    var ids = Object.keys(T).sort(function(a, b){ return T[b] - T[a]; }); if(!ids.length) return '';
+    return '<div class="fearn"><div class="mono fearnh">EARNED SO FAR</div>' + ids.map(function(id){ return '<span class="faw"><img src="' + D.helm(id) + '" alt=""><b>' + esc(D.SHORT[id] || D.NAME[id]) + '</b><em class="mono">' + money(T[id]) + '</em></span>'; }).join('') + '</div>';
+  }
   function team(id, fallback){ return id ? '<a class="ftm" href="' + D.href('teams', 'f=' + id) + '"><img src="' + D.helm(id) + '" alt=""><b>' + esc(D.NAME[id]) + '</b></a>' : '<span class="ftm"><b>' + esc(fallback || '\u2014') + '</b></span>'; }
 
   function draw(){
@@ -93,9 +131,9 @@
     var off = Math.abs(c.pctSum - 100) >= 0.01;
     h += '<section class="card"><div class="bar mono"><span>PAYOUT SCHEDULE</span><span>OF NET POOL ' + money(c.net) + '</span></div>' +
       '<table class="ft"><thead><tr><th class="l mono">PLACEMENT</th><th class="mono">SHARE</th><th class="mono">PAYOUT</th></tr></thead><tbody>' +
-      F.payouts.map(function(p, i){ return '<tr><td class="l"><b class="fpl">' + esc(p.label) + '</b></td><td class="mono">' + num(p.pct) + '%</td><td class="amt">' + money(c.net * num(p.pct) / 100) + '</td></tr>'; }).join('') +
+      F.payouts.map(function(p, i){ return '<tr><td class="l"><b class="fpl">' + esc(p.label) + '</b>' + awardCell(p, c.net * num(p.pct) / 100) + '</td><td class="mono">' + num(p.pct) + '%</td><td class="amt">' + money(c.net * num(p.pct) / 100) + '</td></tr>'; }).join('') +
       '</tbody><tfoot><tr><td class="l mono">TOTAL</td><td class="mono ' + (off ? 'warn' : '') + '">' + c.pctSum.toFixed(2).replace(/\.00$/, '') + '%</td><td class="amt">' + money(c.net) + '</td></tr></tfoot></table>' +
-      (off ? '<div class="fnote warn mono">SHARES ADD UP TO ' + c.pctSum.toFixed(2) + '% \u2014 THEY SHOULD TOTAL 100%</div>' : '') + '</section></div>';
+      earned(c.net) + (off ? '<div class="fnote warn mono">SHARES ADD UP TO ' + c.pctSum.toFixed(2) + '% \u2014 THEY SHOULD TOTAL 100%</div>' : '') + '</section></div>';
 
     // penalty pool → Week 14 payout
     var R = S.hi, pp = c.penNow;
@@ -199,7 +237,7 @@
     if(r[1] && r[1].payouts){ S.F = r[1]; S.from = 'kv'; return; }
     return legacy().then(function(f){ S.F = convert(f); S.from = f ? 'legacy' : 'seed'; });
   }).then(function(){ var F = S.F; F.dues = F.dues || {}; F.luxTax = F.luxTax || {}; F.expenses = F.expenses || []; F.payouts = F.payouts || seed().payouts; F.penalties = F.penalties && F.penalties.length ? F.penalties : seed().penalties; draw(); }).catch(function(e){ if(e !== 'out') throw e; });
-  GATE.then(function(){ prices(); setInterval(prices, 60000); }).catch(function(){});
+  GATE.then(function(){ prices(); setInterval(prices, 60000); awardsLoad(); }).catch(function(){});
   D.futureFromTrades().then(function(a){ S.auto = a; if(S.F) draw(); });
   D.api('liveScoring').then(function(j){ var w = Math.min(13, num(j && j.liveScoring && j.liveScoring.week)); if(!w) return []; return D.lowScores(w); }).then(function(L){
     var r = null; (L || []).forEach(function(x){ if(x.top && x.top.s > 0 && (!r || x.top.s > r.s)) r = { w:x.w, id:x.top.id, s:x.top.s }; });

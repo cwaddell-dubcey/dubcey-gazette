@@ -109,7 +109,7 @@
     weeks();
     var live = isLive(), started = d.ms.some(function(m){ return m.some(function(f){ return f.score > 0; }); });
     var status = live ? 'LIVE' : (started ? 'FINAL' : 'UPCOMING');
-    $('wkK').textContent = 'SCOREBOARD · ' + status;
+    $('wkK').textContent = 'SCOREBOARD · ' + status + (D.weekName(S.w) ? ' · ' + D.weekName(S.w).toUpperCase() : '');
     $('wkH').textContent = 'Week ' + S.w;
     $('stat').innerHTML = (live ? '<b class="live">\u25cf LIVE</b> · UPDATES EVERY 30 SEC' : (started ? 'FINAL SCORES' : 'GAMES NOT STARTED')) + ' · ' + D.updated();
     if(S.w === D.SEASON.ffaWeek){ ffa(d, live, started); cellar(d, live, started); return; }

@@ -5,7 +5,7 @@
   D.SEASON = {
     year:2026,
     week1:'2026-09-08',                         // Tuesday NFL Week 1 opens; weeks flip every Tuesday
-    regEnd:13, ffaWeek:14,                      // regular season ends after Week 13; Week 14 is the Free-For-All
+    regEnd:13, ffaWeek:14, rivalryWeek:13,      // Week 13 is Rivalry Week: every winner earns 1% of the payout pool                      // regular season ends after Week 13; Week 14 is the Free-For-All
     playoffs:{ 15:'PLAYOFFS \u00b7 ROUND 1', 16:'SEMIFINALS', 17:'CHAMPIONSHIP' },
     tradeDeadline:'2026-10-29T20:15:00-04:00',  // Thu Oct 29, 8:15 p.m. ET
     waiverRun:['Wed', '20:00'], faOpen:['Thu', '9:00'],
@@ -104,6 +104,7 @@
   D.esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
   D.arr = function(x){ return x == null ? [] : (Array.isArray(x) ? x : [x]); };
   D.num = function(v){ var n = parseFloat(v); return isNaN(n) ? 0 : n; };
+  D.ptsC = function(n){ return D.num(n).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 }); };
   D.pts = function(n){ n = D.num(n); return n % 1 ? n.toFixed(2) : String(n); };
   D.$ = function(id){ return document.getElementById(id); };
   D.href = function(p, q){ return (D.LOCAL ? (p || 'index') + '.html' : '/' + (p || '')) + (q ? '?' + q : ''); };
@@ -305,6 +306,8 @@
   };
   // the title game: Dubcey Bowl XXVI in 2026 (the league's first season was 2001)
   D.bowl = function(y){ var n = (+(y || D.Y)) - 2000, R = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']], s = ''; R.forEach(function(x){ while(n >= x[0]){ s += x[1]; n -= x[0]; } }); return 'Dubcey Bowl ' + s; };
+  // the name a week goes by, if any: Rivalry Week, the Free-For-All, the playoff rounds
+  D.weekName = function(w){ w = +w; var S = D.SEASON; return w === S.rivalryWeek ? 'Rivalry Week' : w === S.ffaWeek ? 'Free-For-All' : (S.playoffs && S.playoffs[w]) ? (w === 17 ? D.bowl() : String(S.playoffs[w]).replace(/^PLAYOFFS \u00b7 /, '').replace(/^./, function(c){ return c; })) : ''; };
   D.recStr = function(r){ return r ? r.w + '-' + r.l + (r.t ? '-' + r.t : '') : ''; };
   D.bracket = function(){
     var FW = D.SEASON.ffaWeek, PW = Object.keys(D.SEASON.playoffs || {}).map(Number).sort();

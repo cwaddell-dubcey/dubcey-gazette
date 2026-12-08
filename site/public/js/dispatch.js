@@ -67,7 +67,8 @@
     if(!ks.length) return;
     if(!w || ks.indexOf(w) < 0) w = ks[0];
     $('weeks').innerHTML = '<span class="wkl mono">WEEK</span>' + ks.slice().reverse().map(function(k){ return '<a class="' + (k === w ? 'on' : '') + '" href="' + D.href('dispatch', 'w=' + k) + '" data-w="' + k + '">' + k + '</a>'; }).join('');
-    $('k').textContent = 'THE DISPATCH · WEEK ' + w;
+    var wk = $('weeks'), on = wk.querySelector('.on'); if(on && wk.scrollWidth > wk.clientWidth) wk.scrollLeft = Math.max(0, on.offsetLeft - wk.clientWidth / 2 + on.offsetWidth / 2);
+    $('k').textContent = 'THE DISPATCH · WEEK ' + w + (D.weekName(w) ? ' · ' + D.weekName(w).toUpperCase() : '');
     var W = C.weeks[w], Dp = arr(W.dispatch);
     if(Dp.length){
       var lead = Dp[0];

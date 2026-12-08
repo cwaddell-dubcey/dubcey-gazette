@@ -59,7 +59,7 @@
           '<div class="fbm mono"><span><img src="' + D.helm(x.f) + '" alt="">' + esc(D.SHORT[x.f] || D.NAME[x.f] || 'OWNER') + '</span><span>' + when(x.at) + '</span>' + (x.page ? '<span>' + esc(String(pg[x.page] || x.page).toUpperCase()) + '</span>' : '') + (S.commish && x.ua ? '<span title="' + esc(x.ua) + '">' + (/iPhone|iPad/.test(x.ua) ? 'IOS' : /Android/.test(x.ua) ? 'ANDROID' : 'DESKTOP') + '</span>' : '') + '</div>' +
           (S.commish ? '<div class="fbc" data-id="' + esc(x.id) + '"><select data-st>' + Object.keys(ST).map(function(k){ return '<option value="' + k + '"' + (k === x.status ? ' selected' : '') + '>' + ST[k] + '</option>'; }).join('') + '</select><input data-note value="' + esc(x.note || '') + '" placeholder="Reply to the league (optional)"><button type="button" data-save>SAVE</button><button type="button" class="x" data-rm>DELETE</button></div>' : '') +
           '</div></div>';
-      }).join('') || '<div class="ld mono">' + (S.k === 'done' ? 'NOTHING CLOSED YET.' : 'NOTHING HERE YET. DROP THE FIRST ONE IN.') + '</div>');
+      }).join('') || '<div class="ldempty"><b>' + (S.k === 'done' ? 'Nothing closed yet' : 'The box is empty') + '</b><span class="mono">' + (S.k === 'done' ? 'FINISHED ITEMS SHOW UP HERE.' : 'SPOTTED A BUG OR GOT AN IDEA? DROP THE FIRST ONE IN.') + '</span></div>');
   }
   function patch(b){ return fetch('/data/feedback', { method:'PATCH', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(b) }).then(function(r){ return r.json(); }).then(function(r){ if(r.ok) load(); else alert(r.error || 'Couldn\u2019t save.'); }); }
   document.addEventListener('click', function(e){

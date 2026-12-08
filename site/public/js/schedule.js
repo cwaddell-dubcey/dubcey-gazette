@@ -132,7 +132,7 @@
       });
       if(D.TRADE_DEADLINE && !all0().some(function(e){ return e.lbl === 'TRADE DEADLINE'; })){ var td = D.TRADE_DEADLINE; add(ymd(td), { t:td, lbl:'TRADE DEADLINE', tm:tm(td), full:'Trade deadline at ' + hm(td), tone:'dl', raw:'trade deadline' }); }
       // season milestones from D.SEASON, pinned to the first kickoff of their week, plus any one-off dates
-      var MS = {}; MS[D.SEASON.regEnd] = 'REGULAR SEASON FINALE'; MS[D.SEASON.ffaWeek] = 'FREE-FOR-ALL'; Object.keys(D.SEASON.playoffs || {}).forEach(function(k){ MS[k] = D.SEASON.playoffs[k]; });
+      var MS = {}; MS[D.SEASON.regEnd] = 'REGULAR SEASON FINALE'; MS[D.SEASON.rivalryWeek] = 'RIVALRY WEEK' + (D.SEASON.rivalryWeek === D.SEASON.regEnd ? ' \u00b7 REGULAR SEASON FINALE' : ''); MS[D.SEASON.ffaWeek] = 'FREE-FOR-ALL'; Object.keys(D.SEASON.playoffs || {}).forEach(function(k){ MS[k] = D.SEASON.playoffs[k]; });
       arr(N).forEach(function(w){ var lb = MS[num(w.week)]; if(!lb) return; var first = Infinity; arr(w.matchup).forEach(function(m){ var t = num(m.kickoff) * 1000; if(t && t < first) first = t; }); if(first < Infinity) add(ymd(first), { t:first - 1, lbl:lb, tm:'WK ' + w.week, full:'Week ' + w.week + ': ' + lb.toLowerCase().replace(/\b\w/g, function(x){ return x.toUpperCase(); }), tone:'b', raw:lb }); });
       arr(D.SEASON.events).forEach(function(e){ var t = Date.parse(e.date + 'T' + (e.time || '12:00') + ':00'); if(t) add(e.date, { t:t, lbl:short(e.title), tm:e.time ? tm(t) : '', full:e.title, tone:tone(e.title), raw:e.title }); });
       function all0(){ var o = []; Object.keys(DAY).forEach(function(k){ DAY[k].ev.forEach(function(e){ o.push(e); }); }); return o; }
