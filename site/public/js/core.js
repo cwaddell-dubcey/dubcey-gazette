@@ -284,6 +284,52 @@
       return { cost:cost, btc:btc, px:px, now:px > 0 && btc > 0 ? btc * px : cost, live:px > 0 && btc > 0 };
     });
   };
+
+  /* ---------- the playoffs (Dubcey format) ----------
+     seeds 1–3 = division champs, 4–6 = best other records (ties: total points), 7–10 play the Week 14 Free-For-All
+     (+100 / +50 / 0 / 0 head starts; top two totals get in, higher-ranked listed first). Division champs pick their
+     Week 15 opponents in seed order; the two unpicked teams play and become seeds 4–5. In the semis the highest seed
+     left picks again. Picks are entered by the Commish (content key 'bracket'). */
+  var SEEDP = null;
+  D.seeds = function(){
+    SEEDP = SEEDP || D.weeks(D.SEASON.regEnd).then(function(W){
+      var R = {}; D.IDS.forEach(function(id){ R[id] = { w:0, l:0, t:0, pf:0, g:0 }; });
+      W.forEach(function(L){ (L || []).forEach(function(x){ var r = R[x.id]; if(!r) return; r.pf += x.s; if(x.res === 'W') r.w++; else if(x.res === 'L') r.l++; else if(x.res === 'T') r.t++; r.g = r.w + r.l + r.t; }); });
+      var pct = function(id){ var r = R[id]; return r.g ? (r.w + r.t / 2) / r.g : 0; }, cmp = function(a, b){ return pct(b) - pct(a) || R[b].pf - R[a].pf; };
+      var dw = D.DIVS.map(function(d){ return d.ids.filter(function(id){ return D.NAME[id]; }).sort(cmp)[0]; }).filter(Boolean).sort(cmp);
+      var o = dw.concat(D.IDS.filter(function(id){ return dw.indexOf(id) < 0; }).sort(cmp));
+      var pf = D.IDS.slice().sort(function(a, b){ return R[b].pf - R[a].pf; })[0];
+      return { order:o, rec:R, pf:pf, done:D.IDS.every(function(id){ return R[id].g >= D.SEASON.regEnd; }) };
+    }).catch(function(){ SEEDP = null; return null; });
+    return SEEDP;
+  };
+  D.recStr = function(r){ return r ? r.w + '-' + r.l + (r.t ? '-' + r.t : '') : ''; };
+  D.bracket = function(){
+    var FW = D.SEASON.ffaWeek, PW = Object.keys(D.SEASON.playoffs || {}).map(Number).sort();
+    return Promise.all([D.seeds(), D.content('bracket').catch(function(){ return null; }), D.doneWeek().catch(function(){ return { w:0 }; })].concat([FW].concat(PW).map(function(w){ return D.week(w); }))).then(function(X){
+      var Z = X[0]; if(!Z) return null;
+      var P = X[1] || {}, done = X[2].w || 0, res = {}, O = Z.order;
+      [FW].concat(PW).forEach(function(w, i){ var by = {}; (X[3 + i] || []).forEach(function(r){ by[r.id] = r; }); res[w] = by; });
+      // Free-For-All: the two best totals with head starts (ties: more bench points), listed by Week 13 rank
+      var ffa = O.slice(6, 10).map(function(id, i){ var r = res[FW][id] || { s:0, bench:0 }; return { id:id, rk:i + 7, hs:[100, 50, 0, 0][i], s:r.s, bench:r.bench, tot:r.s + [100, 50, 0, 0][i] }; });
+      var ffDone = done >= FW, ffIn = ffDone ? ffa.slice().sort(function(a, b){ return b.tot - a.tot || b.bench - a.bench; }).slice(0, 2).sort(function(a, b){ return a.rk - b.rk; }).map(function(x){ return x.id; }) : (P.ffa || []);
+      var seeds = O.slice(0, 6).concat(ffIn.length === 2 ? ffIn : []);
+      var seedOf = function(id){ return seeds.indexOf(id) + 1; };
+      function game(a, b, w){ var g = { a:a, b:b, w:w, win:'' }; if(a && b && done >= w){ var x = res[w][a], y = res[w][b]; if(x && y && (x.s || y.s)){ g.sa = x.s; g.sb = y.s; g.win = x.s > y.s || (x.s === y.s && x.bench >= y.bench) ? a : b; } } else if(a && b && res[w][a] && res[w][b]){ g.sa = res[w][a].s; g.sb = res[w][b].s; g.live = g.sa > 0 || g.sb > 0; } return g; }
+      // round 1: seeds 1–3 pick in order from the other five; the two left over play each other (seeds 4–5)
+      var r1p = (P.r1 || []).slice(0, 3), pool = seeds.length === 8 ? seeds.slice(3) : [], left = pool.filter(function(id){ return r1p.indexOf(id) < 0; });
+      var R1 = [0, 1, 2].map(function(i){ return game(seeds[i], r1p[i] || '', PW[0]); });
+      var un = r1p.filter(Boolean).length === 3 ? left.slice().sort(function(a, b){ return seedOf(a) - seedOf(b); }) : [];
+      R1.push(game(un[0] || '', un[1] || '', PW[0])); R1[3].unpicked = true;
+      // semis: highest seed left picks; ranking 1,2,3, then the unpicked pair (4,5), then the rest by original seed
+      var rankOf = function(id){ var i = seeds.indexOf(id); if(i < 3) return i; if(un.indexOf(id) > -1) return 3 + un.indexOf(id); return 10 + i; };
+      var w1 = R1.map(function(g){ return g.win; }), SF = [game('', '', PW[1]), game('', '', PW[1])], top = '';
+      if(w1.every(Boolean)){ var rem = w1.slice().sort(function(a, b){ return rankOf(a) - rankOf(b); }); top = rem[0];
+        if(P.sf && rem.indexOf(P.sf) > 0){ var oth = rem.filter(function(x){ return x !== top && x !== P.sf; }); SF = [game(top, P.sf, PW[1]), game(oth[0], oth[1], PW[1])]; } else SF[0].a = top; }
+      var FN = game(SF[0].win || '', SF[1].win || '', PW[2]);
+      return { seeds:seeds, order:O, rec:Z.rec, pf:Z.pf, regDone:Z.done, ffa:ffa, ffDone:ffDone, ffIn:ffIn, picks:r1p, pool:pool, left:left, unpicked:un, R1:R1, SF:SF, FN:FN, sfTop:top, sfRem:w1.every(Boolean) ? w1 : [], champ:FN.win, done:done, weeks:PW, raw:P };
+    });
+  };
   D.usd = function(v){ return '$' + Math.round(D.num(v)).toLocaleString('en-US'); };
   // one week of results: score, bench points (non-starters), opponent
   var WKR = {};
@@ -626,7 +672,7 @@
   // top menu: six sections, most with a dropdown of their pages and tabs
   var GROUPS = [
     { t:'SCORES', p:['scores', 'nfl'], items:[['scores', 'LEAGUE SCORES'], ['nfl', 'NFL GAMES']] },
-    { t:'LEAGUE', p:['standings', 'schedule', 'teams'], items:[['standings', 'STANDINGS'], ['standings#power', 'POWER RANKINGS'], ['standings#odds', 'PLAYOFF ODDS'], ['schedule', 'SCHEDULE'], ['teams', 'TEAMS'], ['teams#all', 'ALL ROSTERS']] },
+    { t:'LEAGUE', p:['standings', 'schedule', 'teams', 'bracket'], items:[['bracket', 'PLAYOFF BRACKET'], ['standings', 'STANDINGS'], ['standings#power', 'POWER RANKINGS'], ['standings#odds', 'PLAYOFF ODDS'], ['schedule', 'SCHEDULE'], ['teams', 'TEAMS'], ['teams#all', 'ALL ROSTERS']] },
     { t:'PLAYERS', p:['players', 'wire'], items:[['players', 'ALL PLAYERS'], ['players#top', 'TOP SCORERS'], ['players#news', 'NEWS & INJURIES'], ['wire', 'THE WIRE']] },
     { t:'DISPATCH', p:['dispatch'], href:'dispatch' },
     { t:'HISTORY', p:['history','rfa-history','vault'], items:[['history#champions', 'CHAMPIONS'], ['history#teams', 'TROPHY CASE'], ['history#h2h', 'HEAD-TO-HEAD'], ['history#records', 'RECORDS'], ['history#standings', 'PAST STANDINGS'], ['history#rosters', 'ROSTERS'], ['history#drafts', 'DRAFTS'], ['rfa-history', 'RFA HISTORY'], ['history#defunct', 'DEFUNCT'], ['vault', 'THE VAULT']] },

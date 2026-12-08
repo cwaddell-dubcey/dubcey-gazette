@@ -96,7 +96,7 @@
   function stamp(){ var el = $('upd'); if(!el) return; el.hidden = !isLive(); el.textContent = 'UPDATED ' + new Date(S.at).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', second:'2-digit' }).toUpperCase(); }
 
   function weeks(){
-    var h = ''; for(var i = 1; i <= Math.max(S.cur, LAST); i++) h += '<a class="' + (i === S.w ? 'on' : i > S.cur ? 'wfut' : '') + '" href="' + D.href('scores', 'w=' + i) + '" data-w="' + i + '">' + i + '</a>';
+    var h = ''; var FW = D.SEASON.ffaWeek; for(var i = 1; i <= Math.max(S.cur, LAST, FW); i++) h += '<a class="' + (i === S.w ? 'on' : i > S.cur && i !== FW ? 'wfut' : '') + (i === FW ? ' wffa' : '') + '" href="' + D.href('scores', 'w=' + i) + '" data-w="' + i + '"' + (i === FW ? ' title="Week ' + FW + ' Free-For-All"' : '') + '>' + (i === FW ? 'FFA' : i) + '</a>';
     $('weeks').innerHTML = '<span class="wkl mono">WEEK</span>' + h;
     // phones: the week strip scrolls sideways; bring the selected week into view
     var wk = $('weeks'), on = wk.querySelector('.on'); if(on && wk.scrollWidth > wk.clientWidth) wk.scrollLeft = Math.max(0, on.offsetLeft - wk.clientWidth / 2 + on.offsetWidth / 2);

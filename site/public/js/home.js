@@ -60,6 +60,14 @@
   function slate(){
     if(!LIVE) return;
     var ms = arr(LIVE.matchup), live = ms.some(function(m){ return arr(m.franchise).some(function(f){ return num(f.score) > 0; }); });
+    // Free-For-All week: no head-to-head games (MFL pairs everyone with AVG), so show the four FFA teams with their head starts
+    if(ms.some(function(m){ return arr(m.franchise).some(function(f){ return f.id === 'AVG'; }); })){
+      var sc = {}; ms.forEach(function(m){ arr(m.franchise).forEach(function(f){ sc[f.id] = num(f.score); }); });
+      D.seeds().then(function(Z){ if(!Z) return; var F = Z.order.slice(6, 10).map(function(id, i){ var hs = [100, 50, 0, 0][i]; return { id:id, hs:hs, t:(sc[id] || 0) + hs }; }), L = F.slice().sort(function(a, b){ return b.t - a.t; });
+        $('slate').innerHTML = [[0, 1], [2, 3]].map(function(pr){ return '<a class="bug" href="' + D.href('scores', 'w=' + D.SEASON.ffaWeek) + '">' + pr.map(function(i){ var x = L[i];
+          return '<div class="s' + (i < 2 ? ' w' : '') + '"><img src="' + helm(x.id) + '" alt=""><b title="' + esc(D.NAME[x.id]) + '">' + esc(D.SHORT[x.id] || x.id) + '<u class="mono">FREE-FOR-ALL \u00b7 ' + (x.hs ? '+' + x.hs + ' HEAD START' : 'NO HEAD START') + (i < 2 ? ' \u00b7 IN' : '') + '</u></b><i>' + D.pts(Math.round(x.t * 100) / 100) + '</i></div>'; }).join('') + '</a>'; }).join(''); });
+      return;
+    }
     $('slate').innerHTML = ms.map(function(m, k){
       var f = arr(m.franchise); if(f.length < 2) return '';
       var s = [num(f[0].score), num(f[1].score)];
@@ -151,6 +159,23 @@
     });
   }).catch(function(){});
 
+
+  // the playoff field: the lead story on the home page from the end of the regular season until the title game is decided
+  D.bracket().then(function(B){
+    if(!B || !B.regDone) return;
+    var O = B.order, nm = function(id){ return esc(D.SHORT[id] || D.NAME[id]); }, d = function(id){ var x = D.div(id); return x ? x.name.toUpperCase() : ''; };
+    var tile = function(id, i){ return '<span class="hpot' + (i < 3 ? ' c' : '') + '"><u>' + (i + 1) + '</u><img src="' + helm(id) + '" alt=""><b>' + nm(id) + '</b><i class="mono">' + (i < 3 ? '♔ ' + d(id) : i < 6 ? 'BEST RECORD' : 'FREE-FOR-ALL') + ' · ' + D.recStr(B.rec[id]) + '</i></span>'; };
+    var k, h, p;
+    if(B.champ){ k = D.Y + ' DUBCEY CHAMPIONSHIP · FINAL'; h = esc(D.NAME[B.champ]) + ' win the Dubcey'; p = 'The ' + D.Y + ' champions. See how the bracket played out.'; }
+    else if(B.done >= B.weeks[0]){ k = 'THE PLAYOFFS'; h = 'The bracket is live'; p = 'Eight teams, three rounds, one Dubcey. Follow every game on the bracket.'; }
+    else if(B.ffIn.length === 2){ k = 'THE PLAYOFF FIELD IS SET'; h = 'Eight teams. Now the champions pick.'; p = nm(B.ffIn[0]) + ' and ' + nm(B.ffIn[1]) + ' won the Free-For-All. ' + nm(O[0]) + ' picks its first-round opponent first, then ' + nm(O[1]) + ', then ' + nm(O[2]) + '.'; }
+    else { k = 'BREAKING · THE PLAYOFF FIELD'; h = 'The division champions are crowned'; p = nm(O[0]) + ' wins ' + esc(D.div(O[0]) ? D.div(O[0]).name : 'its division') + ' and the No. 1 seed' + (B.pf === O[0] ? ', plus the regular-season points title' : '') + '. ' + nm(O[1]) + ' takes ' + esc(D.div(O[1]) ? D.div(O[1]).name : 'its division') + ' and No. 2, ' + nm(O[2]) + ' takes ' + esc(D.div(O[2]) ? D.div(O[2]).name : 'its division') + ' and No. 3. The Free-For-All fills the last two spots.'; }
+    var tiles = O.slice(0, 6).map(tile).join('') + (B.ffIn.length === 2 ? '' : '<span class="hpot q"><u>+2</u><b>Free-For-All</b><i class="mono">' + B.ffa.map(function(x){ return nm(x.id).toUpperCase(); }).join(' · ') + '</i></span>');
+    if(B.ffIn.length === 2) tiles += B.ffIn.map(function(id, j){ return tile(id, 6 + j); }).join('');
+    var el = $('hpo'); el.href = D.href('bracket');
+    el.innerHTML = '<div class="hpok mono">' + k + '</div><h2>' + h + '</h2><p>' + p + '</p>' + (B.champ ? '' : '<div class="hpos' + (B.ffIn.length === 2 ? ' hpos8' : '') + '">' + tiles + '</div>') + '<span class="hpob mono">SEE THE BRACKET →</span>';
+    el.hidden = false;
+  }).catch(function(){});
   // banner at the top of the page for 24 hours after a week's last game ends: who took the low score
   D.doneWeek().then(function(d){
     var now = Date.now(), e = d;
