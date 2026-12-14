@@ -138,6 +138,89 @@ async function cachedJSON(ctx, url, ttl) {
   ctx.waitUntil(caches.default.put(key, new Response(t, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + ttl } })));
   return JSON.parse(t);
 }
+// ---- playoff picks: the division champs pick their Round 1 opponents on a 4-hour clock that starts Tuesday 9 a.m. ET
+// of Week 15; a pick starts the next seed's clock. Miss your clock and you drop behind the next seed; miss it twice and
+// you get the highest seed left. The semifinal pick (Week 16) runs the same way. The server keeps the clock. ----
+const PK = { w1: '2026-09-08', r1: 15, sf: 16, clock: 4 * 3600e3, ffa: 14, regEnd: 13, hs: [100, 50, 0, 0],
+  divs: [['0009', '0012', '0011', '0010'], ['0002', '0004', '0003', '0001'], ['0005', '0008', '0006', '0007']],
+  ids: ['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008', '0009', '0010', '0011', '0012'] };
+function etAt(day, h) { // 'YYYY-MM-DD' at h:00 Eastern, as ms
+  const [y, m, d] = day.split('-').map(Number), f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' });
+  for (const off of [5, 4]) { const t = Date.UTC(y, m - 1, d, h + off); if (+f.format(new Date(t)) === h) return t; }
+  return Date.UTC(y, m - 1, d, h + 5);
+}
+const pkOpen = w => etAt(new Date(Date.parse(PK.w1 + 'T12:00:00Z') + (w - 1) * 6048e5).toISOString().slice(0, 10), 9);
+async function pkWeek(env, ctx, w) { // one finished week: {id: {s, bench, res}}
+  const url = `${HOST}/${Y}/export?TYPE=weeklyResults&L=${L}&W=${w}&JSON=1`, key = new Request(url + '&_pk=1'), hit = await caches.default.match(key);
+  let j = hit ? await hit.json() : null;
+  if (!j) {
+    let r = await mflGet(url, UA), t = await r.text();
+    if (!r.ok || /^\s*\{[^{]*"error"/.test(t)) { const svc = env.DC && await env.DC.get('svc'); if (svc) { r = await mflGet(url, { ...UA, Cookie: 'MFL_USER_ID=' + svc }); t = await r.text(); } }
+    j = JSON.parse(t); ctx.waitUntil(caches.default.put(key, new Response(t, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=900' } })));
+  }
+  const o = {};
+  arr(j && j.weeklyResults && j.weeklyResults.matchup).forEach(m => arr(m.franchise).forEach(f => {
+    const pl = arr((f.players && f.players.player) || f.player), bench = pl.reduce((a, p) => p.status === 'starter' ? a : a + (+p.score || 0), 0);
+    o[f.id] = { s: +f.score || 0, bench, res: f.result || '' };
+  }));
+  return o;
+}
+// the eight: division champs 1–3, best other records 4–6 (ties: points), then the top two Free-For-All totals
+async function pkField(env, ctx) {
+  const R = {}; PK.ids.forEach(id => { R[id] = { w: 0, l: 0, t: 0, pf: 0 }; });
+  for (let w = 1; w <= PK.regEnd; w++) { const W = await pkWeek(env, ctx, w); Object.keys(W).forEach(id => { const r = R[id]; if (!r) return; r.pf += W[id].s; if (W[id].res === 'W') r.w++; else if (W[id].res === 'L') r.l++; else if (W[id].res === 'T') r.t++; }); }
+  if (PK.ids.some(id => R[id].w + R[id].l + R[id].t < PK.regEnd)) return null;
+  const pct = id => (R[id].w + R[id].t / 2) / PK.regEnd, cmp = (a, b) => pct(b) - pct(a) || R[b].pf - R[a].pf;
+  const dw = PK.divs.map(d => d.slice().sort(cmp)[0]).sort(cmp), O = dw.concat(PK.ids.filter(id => !dw.includes(id)).sort(cmp));
+  const F = await pkWeek(env, ctx, PK.ffa), ff = O.slice(6, 10).map((id, i) => ({ id, i, tot: (F[id] ? F[id].s : 0) + PK.hs[i], bench: F[id] ? F[id].bench : 0 }));
+  if (!ff.some(x => x.tot > PK.hs[x.i])) return null;
+  return O.slice(0, 6).concat(ff.sort((a, b) => b.tot - a.tot || b.bench - a.bench).slice(0, 2).sort((a, b) => a.i - b.i).map(x => x.id));
+}
+// replay the clock: who picked whom, who missed, who's on the clock now
+function pkRun(line, pool, log, start, now, auto, one) {
+  const q = line.slice(), picks = {}, missed = {}, when = {}, ev = [], left = () => pool.filter(x => !Object.values(picks).includes(x));
+  let t = start, on = '', dl = 0, used = new Set();
+  while (now >= start && q.length && left().filter(x => x !== q[0]).length) {
+    const cur = q[0], end = t + PK.clock, e = log.find((x, i) => !used.has(i) && x.by === cur && x.pick !== cur && x.at >= t - 1 && x.at <= end && left().includes(x.pick) && (used.add(i) || true));
+    if (e) { picks[cur] = e.pick; when[cur] = e.at; ev.push({ k: 'pick', by: cur, pick: e.pick, at: e.at, took: e.at - t }); t = e.at; q.shift(); if (one) { q.length = 0; break; } continue; }
+    if (now < end) { on = cur; dl = end; break; }
+    q.shift(); t = end;
+    if (one) { missed[cur] = 1; ev.push({ k: 'miss', by: cur, at: end }); continue; }
+    if (!missed[cur] && q.length) { missed[cur] = 1; q.splice(1, 0, cur); ev.push({ k: 'miss', by: cur, at: end }); }
+    else { missed[cur] = 1; const p = auto(left()); picks[cur] = p; when[cur] = end; ev.push({ k: 'auto', by: cur, pick: p, at: end }); }
+  }
+  return { picks, when, missed: Object.keys(missed), on, deadline: dl, since: on ? t : 0, avail: left(), ev, done: !on && !q.length, queue: q };
+}
+async function pickState(env, ctx, now) {
+  const getJ = async (k, d) => { try { return JSON.parse((env.DC && await env.DC.get(k)) || 'null') || d; } catch (e) { return d; } };
+  const K = 'pk:' + Y, st = await getJ(K, { log: [], start: {} });
+  st.log = st.log || []; st.start = st.start || {};
+  const o1 = st.start.r1 || pkOpen(PK.r1), o2 = st.start.sf || pkOpen(PK.sf), pub = { open: { r1: o1, sf: o2 }, field: st.field || null, clockH: PK.clock / 3600e3 };
+  if (!st.field && now >= o1 - 3600e3) { try { const f = await pkField(env, ctx); if (f && env.DC) { st.field = f; pub.field = f; await env.DC.put(K, JSON.stringify(st)); } } catch (e) {} }
+  const F = pub.field; if (!F) return { st, pub, K };
+  const seedOf = id => F.indexOf(id);
+  const r1 = pkRun(F.slice(0, 3), F.slice(3), st.log.filter(x => x.rd === 'r1'), o1, now, L => L.slice().sort((a, b) => seedOf(a) - seedOf(b))[0]);
+  pub.r1 = { ...r1, line: F.slice(0, 3), pool: F.slice(3), started: now >= o1 };
+  if (r1.done && now >= o2 - 3600e3) {
+    const un = r1.avail.slice().sort((a, b) => seedOf(a) - seedOf(b)), G = F.slice(0, 3).map(c => [c, r1.picks[c]]).concat([un]);
+    const rank = id => id === un[0] ? 3 : id === un[1] ? 4 : seedOf(id) < 3 ? seedOf(id) : 10 + seedOf(id);
+    try {
+      const W = await pkWeek(env, ctx, PK.r1), win = G.map(([a, b]) => { const x = W[a], y = W[b]; return x && y && (x.s || y.s) ? (x.s > y.s || (x.s === y.s && x.bench >= y.bench) ? a : b) : ''; });
+      if (win.every(Boolean)) {
+        const ord = win.sort((a, b) => rank(a) - rank(b)), log = st.log.filter(x => x.rd === 'sf');
+        // the top seed left picks from the other three; if it misses, the next seed picks; if both miss, highest plays lowest
+        const sf = pkRun(ord.slice(0, 2), ord, log, o2, now, null, true);
+        const a = Object.keys(sf.picks).find(k => sf.picks[k]), games = a ? [[a, sf.picks[a]]] : sf.done ? [[ord[0], ord[3]]] : [];
+        if (games.length) games.push(ord.filter(x => !games[0].includes(x)));
+        if (sf.done && !a) sf.ev.push({ k: 'auto', by: ord[0], pick: ord[3], at: o2 + 2 * PK.clock });
+        // the picker can't pick itself, and once picked the other two are set
+        sf.avail = sf.on ? ord.filter(x => x !== sf.on) : [];
+        pub.sf = { ...sf, line: ord.slice(0, 2), pool: ord, games, started: now >= o2, r1win: win };
+      }
+    } catch (e) {}
+  }
+  return { st, pub, K };
+}
 function nkey(n) { return String(n || '').toLowerCase().replace(/[.'’]/g, '').replace(/\s+(jr|sr|ii|iii|iv|v)$/, '').replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim(); }
 async function espnWeek(ctx, w, raw) {
   const sb = await cachedJSON(ctx, `${ESPN}/scoreboard?dates=${Y}&seasontype=2&week=${w}`, 20);
@@ -416,6 +499,29 @@ export default {
     // ---- Pro Bowl (NFL Week 18): each division fields one 10-man lineup from its four teams' rosters.
     //      Shared board: owners fill open slots with their own players; every team must end up with at least one player in.
     //      Players lock at their own Week 18 kickoff. Commish can open the board early and change any slot. ----
+    if (p === '/data/picks') {
+      const s = await session(req, env), boss = isCommish(s, env), now = Date.now();
+      const S = await pickState(env, ctx, now);
+      if (req.method === 'GET') return json({ ...S.pub, me: s ? s.f || '' : '', commish: boss, now });
+      if (req.method !== 'POST' || !sameOrigin(req, u)) return json({ ok: false, error: 'Not allowed.' }, 403);
+      if (!s || !s.f) return json({ ok: false, error: 'Sign in to make your pick.' }, 403);
+      if (!env.DC) return json({ ok: false, error: 'Storage not set up yet.' }, 500);
+      const b = await req.json().catch(() => ({})), rd = b.round === 'sf' ? 'sf' : 'r1', st = S.st;
+      const done = async () => { await env.DC.put(S.K, JSON.stringify(st)); return json({ ok: true, ...(await pickState(env, ctx, Date.now())).pub, me: s.f, commish: boss, now: Date.now() }); };
+      if (b.undo || b.start != null || b.relock) {
+        if (!boss) return json({ ok: false, error: 'Commissioner only.' }, 403);
+        if (b.undo) { const i = st.log.map(x => x.rd).lastIndexOf(rd); if (i > -1) st.log.splice(i, 1); }
+        if (b.start != null) { if (b.start) st.start[rd] = now; else delete st.start[rd]; }
+        if (b.relock) delete st.field;
+        return done();
+      }
+      const R = S.pub[rd];
+      if (!R || !R.on) return json({ ok: false, error: 'Nobody is on the clock right now.' }, 400);
+      if (R.on !== s.f && !boss) return json({ ok: false, error: 'It isn’t your pick.' }, 403);
+      if (!R.avail.includes(b.pick)) return json({ ok: false, error: 'That team isn’t available.' }, 400);
+      st.log.push({ rd, by: R.on, pick: String(b.pick), at: now, who: s.f });
+      return done();
+    }
     if (p === '/data/probowl') {
       const PB = { slots: ['QB1', 'QB2', 'RB1', 'RB2', 'WR1', 'WR2', 'WR3', 'TE1', 'FX1', 'FX2'], wk: 18,
         divs: { malort: ['0009', '0012', '0011', '0010'], rumple: ['0002', '0004', '0003', '0001'], soup: ['0005', '0008', '0006', '0007'] },

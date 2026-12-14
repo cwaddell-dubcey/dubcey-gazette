@@ -1,331 +1,356 @@
 {
-  "updated": "2026-12-08",
-  "add": {
-    "league": [
-      {
-        "h": "Weekly low-score penalty.",
-        "t": "In each of Weeks 1 through 13, the franchise with the lowest score pays $50 into the penalty pool. That money buys bitcoin, which is held separately from the luxury pool. The fine is called out in the Dispatch and on the home page every week.",
-        "v": "$50 / week"
-      },
-      {
-        "h": "Penalty pool payout.",
-        "t": "The penalty pool is paid out after Week 14. Half goes to the team with the most points in the whole league that week. A quarter goes to the team with the second-most.",
-        "v": "50% / 25%"
-      },
-      {
-        "h": "Best single week.",
-        "t": "The last quarter of the pool goes to the team with the highest single-week score from Weeks 1 through 13. The current record holder is shown on the home page, and every new record is announced.",
-        "v": "25%"
-      },
-      {
-        "h": "Tiebreaker.",
-        "t": "A tied score in any weekly result (a head-to-head game, the weekly low score, the Week 14 Free-For-All or a playoff game) is broken by bench points that week. More bench points wins, except for the low score, where the team with fewer bench points pays.",
-        "v": "Bench pts"
-      },
-      {
-        "h": "Rivalry Week.",
-        "t": "Week 13, the last week of the regular season, is Rivalry Week.",
-        "v": "Week 13"
-      },
-      {
-        "h": "Season payouts.",
-        "t": "The net payout pool (dues plus the luxury pool, minus expenses) is paid by placement: Winner 40%, Runner Up 15%, 3rd Place 5%, Division Winners 15% (5% each), Most Points in Weeks 1–13 6%, Weekly High Score 13% (1% for the top score in each of Weeks 1–13) and Rivalry Week 6% (1% to each Week 13 winner).",
-        "v": "100%"
-      }
-    ],
-    "lineups": [],
-    "scoring": [],
-    "moves": [
-      {
-        "h": "Two ways to add.",
-        "t": "During the season, players are added through free agency or through blind-bid waivers. Which one applies depends on the day and on whether the player’s game has started."
-      },
-      {
-        "h": "Free agency.",
-        "t": "Free agency opens every Thursday at 9 a.m. ET. Until a player’s NFL game kicks off that week, anyone can add or drop him, and the move goes through right away.",
-        "v": "Thu 9 a.m."
-      },
-      {
-        "h": "Player lock.",
-        "t": "At kickoff of his NFL game, a player locks for the rest of the week. From then until waivers run, he can only be added with a blind-bid waiver claim.",
-        "v": "At kickoff"
-      },
-      {
-        "h": "Blind-bid waivers.",
-        "t": "Waivers run every Wednesday at 8 p.m. ET. Each claim includes a bid from the team’s budget, and the highest bid wins the player. The site prompts for a bid whenever an add falls inside the lock.",
-        "v": "Wed 8 p.m."
-      },
-      {
-        "h": "FAAB budget.",
-        "t": "Each team gets $1,000 in blind-bid dollars for the season. FAAB is separate from auction dollars. Once a team’s FAAB runs out, it can only add players through free agency for the rest of the season.",
-        "v": "$1,000"
-      },
-      {
-        "h": "Trading FAAB.",
-        "t": "FAAB dollars can be included in trades, but only during the current season. They never carry over to the next year.",
-        "v": "This season"
-      }
-    ],
-    "playoffs": [
-      {
-        "h": "Field.",
-        "t": "Eight teams make the playoffs. Six spots are set when the regular season ends after Week 13. The last two are decided in Week 14.",
-        "v": "8 teams"
-      },
-      {
-        "h": "Division winners.",
-        "t": "The three division winners get in automatically. A division is won by the best overall record in it. If records are tied, the team with more total season points wins the division.",
-        "v": "3 auto bids"
-      },
-      {
-        "h": "Best records.",
-        "t": "The three teams with the best records among the non-division-winners also get in, using the same total-points tiebreaker. Seeds 1 through 6 are now set.",
-        "v": "3 bids"
-      },
-      {
-        "h": "Week 14 Free-For-All.",
-        "t": "The teams ranked 7th through 10th after Week 13 play one week against each other at once. Head-to-head results don't count. Only each team's total score matters.",
-        "v": "4 teams"
-      },
-      {
-        "h": "Head start.",
-        "t": "Points are added to Week 14 scores based on rank after Week 13. The 7th-place team gets 100 points and the 8th-place team gets 50. The 9th- and 10th-place teams start from zero.",
-        "v": "+100 / +50"
-      },
-      {
-        "h": "Last two spots.",
-        "t": "The two highest Free-For-All scores, head start included, earn the last two playoff spots. Between them, the team ranked higher after Week 13 is listed first. The final seeds aren’t set until the division winners pick their opponents.",
-        "v": "2 spots"
-      },
-      {
-        "h": "Pick your opponent.",
-        "t": "Before the first round, the three division winners each choose their opponent from the other playoff teams. The 1 seed picks first, then the 2 seed, then the 3 seed.",
-        "v": "Picks 1–3"
-      },
-      {
-        "h": "Unpicked teams.",
-        "t": "The two teams nobody picks play each other in the first round. For the rest of the playoffs, those two are the 4 and 5 seeds.",
-        "v": "Seeds 4–5"
-      },
-      {
-        "h": "Semifinal picks.",
-        "t": "The four first-round winners move on to the semifinals. The highest remaining seed picks its opponent, and the other two teams play each other.",
-        "v": "Semis"
-      },
-      {
-        "h": "Dubcey Bowl.",
-        "t": "The two semifinal winners play for the league title in Week 17. The title game is the Dubcey Bowl, numbered by season: the 2026 game is Dubcey Bowl XXVI.",
-        "v": "Week 17"
-      },
-      {
-        "h": "Third-place game.",
-        "t": "The two semifinal losers play each other in Week 17 for third place, the same week as the title game.",
-        "v": "Week 17"
-      }
-    ],
-    "draft": [
-      {
-        "h": "Rookie draft.",
-        "t": "Each year, a rookie draft is held before the auction draft. It is one round, and every team gets one pick. The order is set by the Rookie Lottery.",
-        "v": "1 round"
-      },
-      {
-        "h": "Rookie lottery.",
-        "t": "The Commish draws the rookie draft order on the Rookie Lottery page. Each ball is one chance at the #1 pick. Pick 1 is drawn first, then pick 2 from the teams left, and so on. The official result is posted on the site.",
-        "v": "Weighted draw"
-      },
-      {
-        "h": "Lottery balls.",
-        "t": "Every team starts with 20 balls. A team that misses the playoffs gets 20 more.",
-        "v": "20 / +20"
-      },
-      {
-        "h": "Playoff wins.",
-        "t": "A team loses 5 balls for every playoff game it wins, starting in Week 15. The Week 14 Free-For-All does not count.",
-        "v": "−5 per win"
-      },
-      {
-        "h": "Traded-for money.",
-        "t": "A team loses 1 ball for every $1 of next year’s auction money it has gained in trades. Only net gains count, and a team that traded money away does not gain balls. No team can go below zero balls.",
-        "v": "−1 per $1"
-      },
-      {
-        "h": "Rookie values.",
-        "t": "Each drafted rookie is given a salary based on the pick used. The first pick is worth $25, and each pick after it is worth $3 less, down to $4 at pick 8. Picks 9 through 12 are also worth $4. Pick 1 is $25, pick 2 is $22, pick 3 is $19, pick 4 is $16, pick 5 is $13, pick 6 is $10, pick 7 is $7, and picks 8 through 12 are $4.",
-        "v": "$25 → $4"
-      },
-      {
-        "h": "Passing on a pick.",
-        "t": "A team that doesn’t want a player at its pick’s value may pass and move to the end of the order. When it picks later, the player gets the value of the pick slot it actually uses. For example, a team that passes at pick 2 picks last and pays $4.",
-        "v": "Pass"
-      },
-      {
-        "h": "Auction draft.",
-        "t": "The league holds an auction draft every year. Each team starts with a $200 budget to bid on players.",
-        "v": "$200"
-      },
-      {
-        "h": "Keepers.",
-        "t": "This is a keeper league. Before each auction, a team may keep any players from its roster at the end of the previous season. Kept players’ salaries count against that year’s auction budget. Plan keepers on any team page with Plan Keepers.",
-        "v": "Any number"
-      },
-      {
-        "h": "Keeper inflation.",
-        "t": "Every kept player’s salary goes up, and the raise depends on how many players a team keeps. Each kept player goes up by one dollar more than the number kept. Keeping 1 player adds $2 to his salary. Keeping 2 adds $3 to each, keeping 3 adds $4 to each, and so on.",
-        "v": "+$(N+1) each"
-      },
-      {
-        "h": "Keeper salary.",
-        "t": "Players picked up during the season, through FAAB or free agency, carry a $0 salary for the rest of that season. A kept pickup costs $10 if the team keeps 3 or fewer players. Above that, he costs $1 more for each extra keeper: $11 with 4 keepers, $12 with 5, and so on. Every other kept player’s raise is added to his salary on MFL at the end of the season.",
-        "v": "$10+"
-      },
-      {
-        "h": "Trading budget.",
-        "t": "Auction dollars for next year’s draft can be traded. A team’s budget can rise or fall by up to $30 through trades, so every team enters the auction with between $170 and $230.",
-        "v": "$170–$230"
-      },
-      {
-        "h": "Luxury tax.",
-        "t": "Right before each auction, a team may pay extra dues to add up to $20 to its auction budget. The budget, including traded dollars, still can’t go over the $230 cap.",
-        "v": "Up to +$20"
-      },
-      {
-        "h": "Luxury pricing.",
-        "t": "Each of the first 10 added dollars costs one-tenth of annual dues ($25 at $250 dues). Each dollar from the 11th through the 20th costs one-fifth of annual dues ($50). Adding $10 costs $250, and adding the full $20 costs $750.",
-        "v": "$25 / $50"
-      },
-      {
-        "h": "Luxury money.",
-        "t": "80% of luxury tax collected is invested in bitcoin. The other 20% is invested at Bloodfeast’s discretion. The pool is added to league dues, so the yearly awards rise or fall with its value.",
-        "v": "80 / 20"
-      },
-      {
-        "h": "In-season trades.",
-        "t": "The $170–$230 limit applies only to next year’s auction budget. Once the season starts, a team may go above or below that range during the year. The limit is checked against the budget each team brings to the next auction.",
-        "v": "Next year"
-      },
-      {
-        "h": "Trading picks and dollars.",
-        "t": "Next year’s auction dollars and rookie picks can be included in any trade proposed on the site. Once the trade is accepted, both teams’ budgets and pick ownership update automatically.",
-        "v": "Tracked"
-      }
-    ]
-  },
-  "articles": [
-    {
-      "title": "Restricted Free Agency",
-      "rules": [
-        {
-          "h": "When.",
-          "t": "Restricted free agency opens the new fantasy year, usually in mid-August, before the rookie draft and the auction. The league has held RFAs every year since 2018; the full history is on the History page.",
-          "v": "Mid-August"
-        },
-        {
-          "h": "The pool.",
-          "t": "Every team must put one player from its roster into the RFA pool by RDPC's deadline. If a team doesn't, RDPC picks one for it.",
-          "v": "1 per team"
-        },
-        {
-          "h": "No back-to-backs.",
-          "t": "A player who was an RFA the previous season can't be put in the pool. This rule has been in place since 2022.",
-          "v": "Since 2022"
-        },
-        {
-          "h": "The draws.",
-          "t": "For 12 days, RDPC draws one player a day from the pool at random.",
-          "v": "12 days"
-        },
-        {
-          "h": "Bidding.",
-          "t": "The other 11 teams each submit a blind bid in whole dollars, starting at $1, plus a number of penalty shots, or pass. The bid is the player's salary for the coming auction. The team whose player is up sits out.",
-          "v": "$1 min"
-        },
-        {
-          "h": "Budget.",
-          "t": "A bid can't be more than the bidding team's next-year auction budget. RFA salaries come out of that budget, and a team can win more than one RFA.",
-          "v": "Within budget"
-        },
-        {
-          "h": "Winning bid.",
-          "t": "The highest bid wins. If bids are tied, the one with more penalty shots wins. If two bids are tied on dollars and shots, and the original team doesn't match, the tied teams settle it with a three-cup flip-cup relay at the draft. The winner gets the player.",
-          "v": "Shots, then flip cup"
-        },
-        {
-          "h": "Matching.",
-          "t": "The original team then sees the top bid and can match it, keeping the player at that salary and taking the penalty shots, or let him go to the top bidder, who takes the shots. If nobody bids, the player stays put.",
-          "v": "Match or release"
-        },
-        {
-          "h": "Results.",
-          "t": "RDPC runs the process. Bids stay sealed, even from the Commish, until each player is resolved. Then every bid and shot count is posted on the RFA page.",
-          "v": "All bids posted"
-        }
-      ]
-    },
-    {
-      "title": "The Pro Bowl",
-      "rules": [
-        {
-          "h": "When.",
-          "t": "The Pro Bowl is played in NFL Week 18, the week after the Dubcey championship in Week 17.",
-          "v": "Week 18"
-        },
-        {
-          "h": "Divisions.",
-          "t": "It's a divisional competition. Each of the three divisions fields one lineup from its four teams' rosters.",
-          "v": "3 teams"
-        },
-        {
-          "h": "Lineup.",
-          "t": "Each division lineup has 2 QB, 2 RB, 3 WR, 1 TE and 2 FLEX (RB, WR or TE), scored the same as a regular week.",
-          "v": "10 starters"
-        },
-        {
-          "h": "Filling the roster.",
-          "t": "The four owners in a division fill the open spots on the Pro Bowl page with players from their own rosters. Owners can swap or pull their own players until that player's game kicks off.",
-          "v": "Shared board"
-        },
-        {
-          "h": "Everyone plays.",
-          "t": "Every team must have at least one player on its division's roster. When the open spots only cover the teams still missing, those spots are saved for them.",
-          "v": "1+ per team"
-        },
-        {
-          "h": "Lock.",
-          "t": "Each player locks when his Week 18 game kicks off.",
-          "v": "At kickoff"
-        },
-        {
-          "h": "Prize.",
-          "t": "Every team puts in $50. The division with the highest total wins, and its four teams split the $600 pot, $150 each.",
-          "v": "$50 / $150"
-        }
-      ]
-    },
-    {
-      "title": "Helmets",
-      "rules": [
-        {
-          "h": "Main helmet.",
-          "t": "Every franchise has one main helmet, set by the Commish. Owners can't replace or delete it.",
-          "v": "Commish"
-        },
-        {
-          "h": "Alternate helmets.",
-          "t": "Any owner can design a new helmet in the Helmet Lab and add it to their team as an alternate. Owners can add alternates but can't remove any. Only the Commish can take one down.",
-          "v": "Add only"
-        },
-        {
-          "h": "Choosing a helmet.",
-          "t": "In the Helmet Lab, an owner picks which helmet the site shows each week: the main helmet, one of the alternates, or a weekly rotation through all of them. The Commish can still pin a helmet for a special week.",
-          "v": "Owner's pick"
-        },
-        {
-          "h": "The Dubcey patch.",
-          "t": "Every helmet wears the Dubcey patch, in the same spot and at the same size. The Helmet Lab won't make a helmet without it.",
-          "v": "Required"
-        }
-      ]
-    }
+ "updated": "2026-12-14",
+ "add": {
+  "league": [
+   {
+    "h": "Weekly low-score penalty.",
+    "t": "In each of Weeks 1 through 13, the franchise with the lowest score pays $50 into the penalty pool. That money buys bitcoin, which is held separately from the luxury pool. The fine is called out in the Dispatch and on the home page every week.",
+    "v": "$50 / week"
+   },
+   {
+    "h": "Penalty pool payout.",
+    "t": "The penalty pool is paid out after Week 14. Half goes to the team with the most points in the whole league that week. A quarter goes to the team with the second-most.",
+    "v": "50% / 25%"
+   },
+   {
+    "h": "Best single week.",
+    "t": "The last quarter of the pool goes to the team with the highest single-week score from Weeks 1 through 13. The current record holder is shown on the home page, and every new record is announced.",
+    "v": "25%"
+   },
+   {
+    "h": "Tiebreaker.",
+    "t": "A tied score in any weekly result (a head-to-head game, the weekly low score, the Week 14 Free-For-All or a playoff game) is broken by bench points that week. More bench points wins, except for the low score, where the team with fewer bench points pays.",
+    "v": "Bench pts"
+   },
+   {
+    "h": "Rivalry Week.",
+    "t": "Week 13, the last week of the regular season, is Rivalry Week.",
+    "v": "Week 13"
+   },
+   {
+    "h": "Season payouts.",
+    "t": "The net payout pool (dues plus the luxury pool, minus expenses) is paid by placement: Winner 40%, Runner Up 15%, 3rd Place 5%, Division Winners 15% (5% each), Most Points in Weeks 1–13 6%, Weekly High Score 13% (1% for the top score in each of Weeks 1–13) and Rivalry Week 6% (1% to each Week 13 winner).",
+    "v": "100%"
+   }
+  ],
+  "lineups": [],
+  "scoring": [],
+  "moves": [
+   {
+    "h": "Two ways to add.",
+    "t": "During the season, players are added through free agency or through blind-bid waivers. Which one applies depends on the day and on whether the player’s game has started."
+   },
+   {
+    "h": "Free agency.",
+    "t": "Free agency opens every Thursday at 9 a.m. ET. Until a player’s NFL game kicks off that week, anyone can add or drop him, and the move goes through right away.",
+    "v": "Thu 9 a.m."
+   },
+   {
+    "h": "Player lock.",
+    "t": "At kickoff of his NFL game, a player locks for the rest of the week. From then until waivers run, he can only be added with a blind-bid waiver claim.",
+    "v": "At kickoff"
+   },
+   {
+    "h": "Blind-bid waivers.",
+    "t": "Waivers run every Wednesday at 8 p.m. ET. Each claim includes a bid from the team’s budget, and the highest bid wins the player. The site prompts for a bid whenever an add falls inside the lock.",
+    "v": "Wed 8 p.m."
+   },
+   {
+    "h": "FAAB budget.",
+    "t": "Each team gets $1,000 in blind-bid dollars for the season. FAAB is separate from auction dollars. Once a team’s FAAB runs out, it can only add players through free agency for the rest of the season.",
+    "v": "$1,000"
+   },
+   {
+    "h": "Trading FAAB.",
+    "t": "FAAB dollars can be included in trades, but only during the current season. They never carry over to the next year.",
+    "v": "This season"
+   }
+  ],
+  "playoffs": [
+   {
+    "h": "Field.",
+    "t": "Eight teams make the playoffs. Six spots are set when the regular season ends after Week 13. The last two are decided in Week 14.",
+    "v": "8 teams"
+   },
+   {
+    "h": "Playoff schedule.",
+    "t": "Week 14 is the Free-For-All. The first round is Week 15, the semifinals are Week 16, and the Dubcey Bowl and third-place game are Week 17. Each round is one week, scored like a regular week.",
+    "v": "Weeks 14–17"
+   },
+   {
+    "h": "Division winners.",
+    "t": "The three division winners get in automatically. A division is won by the best overall record in it. If records are tied, the team with more total season points wins the division.",
+    "v": "3 auto bids"
+   },
+   {
+    "h": "Best records.",
+    "t": "The three teams with the best records among the non-division-winners also get in, using the same total-points tiebreaker. Seeds 1 through 6 are now set.",
+    "v": "3 bids"
+   },
+   {
+    "h": "Week 14 Free-For-All.",
+    "t": "The teams ranked 7th through 10th after Week 13 play one week against each other at once. Head-to-head results don't count. Only each team's total score matters. The teams ranked 11th and 12th are out of the playoffs.",
+    "v": "4 teams"
+   },
+   {
+    "h": "Head start.",
+    "t": "Points are added to Week 14 scores based on rank after Week 13. The 7th-place team gets 100 points and the 8th-place team gets 50. The 9th- and 10th-place teams start from zero.",
+    "v": "+100 / +50"
+   },
+   {
+    "h": "Last two spots.",
+    "t": "The two highest Free-For-All scores, head start included, earn the last two playoff spots. Between them, the team ranked higher after Week 13 is listed first. The final seeds aren’t set until the division winners pick their opponents.",
+    "v": "2 spots"
+   },
+   {
+    "h": "Pick your opponent.",
+    "t": "Before the first round, the three division winners each choose their Week 15 opponent from the five other playoff teams. The 1 seed picks first, then the 2 seed, then the 3 seed. Picks are made on the Bracket page by the owner on the clock, signed in to the site. The Commish can record a pick for an owner. A pick is final once it's made.",
+    "v": "Picks 1–3"
+   },
+   {
+    "h": "The pick clock.",
+    "t": "Round 1 picks open at 9:00 a.m. ET on the Tuesday of Week 15. Each division winner has 4 hours to pick. As soon as one pick is made, the next seed's 4-hour clock starts. The clock and the time left are shown on the Bracket page and the home page.",
+    "v": "4 hours"
+   },
+   {
+    "h": "Missing the clock.",
+    "t": "A division winner whose clock runs out loses its turn and drops behind the next seed in line. When its turn comes back, it gets a new 4-hour clock to pick from the teams still left. If it misses again, or there's no one left behind it, it's given the highest seed still available.",
+    "v": "Lose your turn"
+   },
+   {
+    "h": "Announcing picks.",
+    "t": "Every pick makes a matchup card on the Bracket page that can be copied or shared straight into the group chat. A card for the full bracket is made once all three picks are in.",
+    "v": "Group chat"
+   },
+   {
+    "h": "Unpicked teams.",
+    "t": "The two teams nobody picks play each other in the first round. For the rest of the playoffs, those two are the 4 and 5 seeds, and the three teams the division winners picked rank behind them in their original seed order.",
+    "v": "Seeds 4–5"
+   },
+   {
+    "h": "Semifinal picks.",
+    "t": "The four first-round winners move on to the Week 16 semifinals. The highest remaining seed picks its opponent from the other three, and the other two teams play each other.",
+    "v": "Semis"
+   },
+   {
+    "h": "Semifinal clock.",
+    "t": "The semifinal pick works the same way. It opens at 9:00 a.m. ET on the Tuesday of Week 16, and the highest remaining seed has 4 hours. If that clock runs out, the next-highest seed gets 4 hours to pick its opponent instead, and it may pick the top seed. If both clocks run out, the highest remaining seed plays the lowest.",
+    "v": "Tue 9 a.m."
+   },
+   {
+    "h": "Dubcey Bowl.",
+    "t": "The two semifinal winners play for the league title in Week 17. The title game is the Dubcey Bowl, numbered by season: the 2026 game is Dubcey Bowl XXVI.",
+    "v": "Week 17"
+   },
+   {
+    "h": "Third-place game.",
+    "t": "The two semifinal losers play each other in Week 17 for third place, the same week as the title game.",
+    "v": "Week 17"
+   }
+  ],
+  "draft": [
+   {
+    "h": "Rookie draft.",
+    "t": "Each year, a rookie draft is held before the auction draft. It is one round, and every team gets one pick. The order is set by the Rookie Lottery.",
+    "v": "1 round"
+   },
+   {
+    "h": "Rookie lottery.",
+    "t": "The Commish draws the rookie draft order on the Rookie Lottery page. Each ball is one chance at the #1 pick. Pick 1 is drawn first, then pick 2 from the teams left, and so on. The official result is posted on the site.",
+    "v": "Weighted draw"
+   },
+   {
+    "h": "Lottery balls.",
+    "t": "Every team starts with 20 balls. A team that misses the playoffs gets 20 more.",
+    "v": "20 / +20"
+   },
+   {
+    "h": "Playoff wins.",
+    "t": "A team loses 5 balls for every playoff game it wins, starting in Week 15. The Week 14 Free-For-All does not count.",
+    "v": "−5 per win"
+   },
+   {
+    "h": "Traded-for money.",
+    "t": "A team loses 1 ball for every $1 of next year’s auction money it has gained in trades. Only net gains count, and a team that traded money away does not gain balls. No team can go below zero balls.",
+    "v": "−1 per $1"
+   },
+   {
+    "h": "Rookie values.",
+    "t": "Each drafted rookie is given a salary based on the pick used. The first pick is worth $25, and each pick after it is worth $3 less, down to $4 at pick 8. Picks 9 through 12 are also worth $4. Pick 1 is $25, pick 2 is $22, pick 3 is $19, pick 4 is $16, pick 5 is $13, pick 6 is $10, pick 7 is $7, and picks 8 through 12 are $4.",
+    "v": "$25 → $4"
+   },
+   {
+    "h": "Passing on a pick.",
+    "t": "A team that doesn’t want a player at its pick’s value may pass and move to the end of the order. When it picks later, the player gets the value of the pick slot it actually uses. For example, a team that passes at pick 2 picks last and pays $4.",
+    "v": "Pass"
+   },
+   {
+    "h": "Auction draft.",
+    "t": "The league holds an auction draft every year. Each team starts with a $200 budget to bid on players.",
+    "v": "$200"
+   },
+   {
+    "h": "Keepers.",
+    "t": "This is a keeper league. Before each auction, a team may keep any players from its roster at the end of the previous season. Kept players’ salaries count against that year’s auction budget. Plan keepers on any team page with Plan Keepers.",
+    "v": "Any number"
+   },
+   {
+    "h": "Keeper inflation.",
+    "t": "Every kept player’s salary goes up, and the raise depends on how many players a team keeps. Each kept player goes up by one dollar more than the number kept. Keeping 1 player adds $2 to his salary. Keeping 2 adds $3 to each, keeping 3 adds $4 to each, and so on.",
+    "v": "+$(N+1) each"
+   },
+   {
+    "h": "Keeper salary.",
+    "t": "Players picked up during the season, through FAAB or free agency, carry a $0 salary for the rest of that season. A kept pickup costs $10 if the team keeps 3 or fewer players. Above that, he costs $1 more for each extra keeper: $11 with 4 keepers, $12 with 5, and so on. Every other kept player’s raise is added to his salary on MFL at the end of the season.",
+    "v": "$10+"
+   },
+   {
+    "h": "Trading budget.",
+    "t": "Auction dollars for next year’s draft can be traded. A team’s budget can rise or fall by up to $30 through trades, so every team enters the auction with between $170 and $230.",
+    "v": "$170–$230"
+   },
+   {
+    "h": "Luxury tax.",
+    "t": "Right before each auction, a team may pay extra dues to add up to $20 to its auction budget. The budget, including traded dollars, still can’t go over the $230 cap.",
+    "v": "Up to +$20"
+   },
+   {
+    "h": "Luxury pricing.",
+    "t": "Each of the first 10 added dollars costs one-tenth of annual dues ($25 at $250 dues). Each dollar from the 11th through the 20th costs one-fifth of annual dues ($50). Adding $10 costs $250, and adding the full $20 costs $750.",
+    "v": "$25 / $50"
+   },
+   {
+    "h": "Luxury money.",
+    "t": "80% of luxury tax collected is invested in bitcoin. The other 20% is invested at Bloodfeast’s discretion. The pool is added to league dues, so the yearly awards rise or fall with its value.",
+    "v": "80 / 20"
+   },
+   {
+    "h": "In-season trades.",
+    "t": "The $170–$230 limit applies only to next year’s auction budget. Once the season starts, a team may go above or below that range during the year. The limit is checked against the budget each team brings to the next auction.",
+    "v": "Next year"
+   },
+   {
+    "h": "Trading picks and dollars.",
+    "t": "Next year’s auction dollars and rookie picks can be included in any trade proposed on the site. Once the trade is accepted, both teams’ budgets and pick ownership update automatically.",
+    "v": "Tracked"
+   }
   ]
+ },
+ "articles": [
+  {
+   "title": "Restricted Free Agency",
+   "rules": [
+    {
+     "h": "When.",
+     "t": "Restricted free agency opens the new fantasy year, usually in mid-August, before the rookie draft and the auction. The league has held RFAs every year since 2018; the full history is on the History page.",
+     "v": "Mid-August"
+    },
+    {
+     "h": "The pool.",
+     "t": "Every team must put one player from its roster into the RFA pool by RDPC's deadline. If a team doesn't, RDPC picks one for it.",
+     "v": "1 per team"
+    },
+    {
+     "h": "No back-to-backs.",
+     "t": "A player who was an RFA the previous season can't be put in the pool. This rule has been in place since 2022.",
+     "v": "Since 2022"
+    },
+    {
+     "h": "The draws.",
+     "t": "For 12 days, RDPC draws one player a day from the pool at random.",
+     "v": "12 days"
+    },
+    {
+     "h": "Bidding.",
+     "t": "The other 11 teams each submit a blind bid in whole dollars, starting at $1, plus a number of penalty shots, or pass. The bid is the player's salary for the coming auction. The team whose player is up sits out.",
+     "v": "$1 min"
+    },
+    {
+     "h": "Budget.",
+     "t": "A bid can't be more than the bidding team's next-year auction budget. RFA salaries come out of that budget, and a team can win more than one RFA.",
+     "v": "Within budget"
+    },
+    {
+     "h": "Winning bid.",
+     "t": "The highest bid wins. If bids are tied, the one with more penalty shots wins. If two bids are tied on dollars and shots, and the original team doesn't match, the tied teams settle it with a three-cup flip-cup relay at the draft. The winner gets the player.",
+     "v": "Shots, then flip cup"
+    },
+    {
+     "h": "Matching.",
+     "t": "The original team then sees the top bid and can match it, keeping the player at that salary and taking the penalty shots, or let him go to the top bidder, who takes the shots. If nobody bids, the player stays put.",
+     "v": "Match or release"
+    },
+    {
+     "h": "Results.",
+     "t": "RDPC runs the process. Bids stay sealed, even from the Commish, until each player is resolved. Then every bid and shot count is posted on the RFA page.",
+     "v": "All bids posted"
+    }
+   ]
+  },
+  {
+   "title": "The Pro Bowl",
+   "rules": [
+    {
+     "h": "When.",
+     "t": "The Pro Bowl is played in NFL Week 18, the week after the Dubcey championship in Week 17.",
+     "v": "Week 18"
+    },
+    {
+     "h": "Divisions.",
+     "t": "It's a divisional competition. Each of the three divisions fields one lineup from its four teams' rosters.",
+     "v": "3 teams"
+    },
+    {
+     "h": "Lineup.",
+     "t": "Each division lineup has 2 QB, 2 RB, 3 WR, 1 TE and 2 FLEX (RB, WR or TE), scored the same as a regular week.",
+     "v": "10 starters"
+    },
+    {
+     "h": "Filling the roster.",
+     "t": "The four owners in a division fill the open spots on the Pro Bowl page with players from their own rosters. Owners can swap or pull their own players until that player's game kicks off.",
+     "v": "Shared board"
+    },
+    {
+     "h": "Everyone plays.",
+     "t": "Every team must have at least one player on its division's roster. When the open spots only cover the teams still missing, those spots are saved for them.",
+     "v": "1+ per team"
+    },
+    {
+     "h": "Lock.",
+     "t": "Each player locks when his Week 18 game kicks off.",
+     "v": "At kickoff"
+    },
+    {
+     "h": "Prize.",
+     "t": "Every team puts in $50. The division with the highest total wins, and its four teams split the $600 pot, $150 each.",
+     "v": "$50 / $150"
+    }
+   ]
+  },
+  {
+   "title": "Helmets",
+   "rules": [
+    {
+     "h": "Main helmet.",
+     "t": "Every franchise has one main helmet, set by the Commish. Owners can't replace or delete it.",
+     "v": "Commish"
+    },
+    {
+     "h": "Alternate helmets.",
+     "t": "Any owner can design a new helmet in the Helmet Lab and add it to their team as an alternate. Owners can add alternates but can't remove any. Only the Commish can take one down.",
+     "v": "Add only"
+    },
+    {
+     "h": "Choosing a helmet.",
+     "t": "In the Helmet Lab, an owner picks which helmet the site shows each week: the main helmet, one of the alternates, or a weekly rotation through all of them. The Commish can still pin a helmet for a special week.",
+     "v": "Owner's pick"
+    },
+    {
+     "h": "The Dubcey patch.",
+     "t": "Every helmet wears the Dubcey patch, in the same spot and at the same size. The Helmet Lab won't make a helmet without it.",
+     "v": "Required"
+    }
+   ]
+  }
+ ]
 }

@@ -4,6 +4,155 @@
 (function(){
   var D = DC, $ = D.$, esc = D.esc, helm = D.helm;
   var S = { me:{}, B:null };
+  // ---- the pick clock ----
+  var DAYF = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', weekday:'long', month:'short', day:'numeric' });
+  var TF = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', hour:'numeric', minute:'2-digit' });
+  function tm(t){ return TF.format(new Date(t)).replace(' ', ' ') + ' ET'; }
+  function dur(ms){ ms = Math.max(0, ms); var h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  function took(ms){ var m = Math.round(ms / 60e3); return m < 1 ? 'UNDER A MINUTE' : m < 60 ? m + ' MIN' : Math.floor(m / 60) + ' HR' + (m % 60 ? ' ' + m % 60 + ' MIN' : ''); }
+  function sh(id){ return esc((D.SHORT[id] || D.NAME[id] || '').toUpperCase()); }
+  function skew(){ var K = S.B && S.B.clock; return K && K.now ? K.now - K._at : 0; }
+  function nowS(){ return Date.now() + skew(); }
+  function rdOf(K){ return K.sf && (K.sf.on || K.sf.done || K.sf.started) ? 'sf' : 'r1'; }
+  // the seed shown on the card: champs 1–3 by seed; in the semis, the unpicked pair are 4–5
+  function sd(id){ var B = S.B, i = B.seeds.indexOf(id); if(i < 3) return i + 1; var u = B.unpicked.indexOf(id); return u > -1 && B.weeks && S.round === 'sf' ? 4 + u : i + 1; }
+  function clockHTML(){
+    var B = S.B, K = B.clock; if(!K) return '';
+    var rd = rdOf(K), R = K[rd], open = K.open[rd], now = nowS(), me = S.me.franchise || K.me, boss = !!(S.me.commish || K.commish), W = B.weeks;
+    S.round = rd;
+    var lbl = rd === 'sf' ? 'SEMIFINALS · WEEK ' + W[1] : 'ROUND 1 · WEEK ' + W[0];
+    var h = '<section class="card pkc"><div class="bar mono"><span>' + lbl + ' · PICK YOUR OPPONENT</span><span>' + K.clockH + '-HOUR CLOCK</span></div>';
+    if(!K.field){
+      h += '<div class="pkwait"><div class="pkbig mono">PICKS OPEN</div><div class="pkwhen">' + esc(DAYF.format(new Date(open))) + ' · ' + tm(open) + '</div><div class="pkcd mono" data-cd="' + open + '">' + dur(open - now) + '</div><div class="pksub mono">THE 1 SEED GOES FIRST · ' + K.clockH + ' HOURS A PICK · THE CLOCK RESETS AFTER EVERY PICK</div></div>';
+      return h + (boss ? '<div class="pkadm mono"><button type="button" class="btn ghost2" data-pk="start" data-rd="r1">START THE CLOCK NOW</button></div>' : '') + '</section>';
+    }
+    if(!R){ // round 1 is set; the semifinal clock waits on Week 15
+      return h + '<div class="pkwait"><div class="pkbig mono">THE BRACKET IS SET</div><div class="pksub mono">SEMIFINAL PICK OPENS ' + esc(DAYF.format(new Date(K.open.sf)).toUpperCase()) + ' · ' + tm(K.open.sf) + '</div><button type="button" class="btn" data-pkcard="set">◩ GROUP-CHAT CARD</button></div></section>';
+    }
+    if(!R.started && !R.on && !R.done){
+      h += '<div class="pkwait"><div class="pkbig mono">' + (rd === 'sf' ? 'THE SEMIFINAL PICK OPENS' : 'PICKS OPEN') + '</div><div class="pkwhen">' + esc(DAYF.format(new Date(open))) + ' · ' + tm(open) + '</div><div class="pkcd mono" data-cd="' + open + '">' + dur(open - now) + '</div><div class="pksub mono">' + sh(R.line[0]) + ' (' + sd(R.line[0]) + ' SEED) PICKS FIRST</div></div>';
+      return h + (boss ? '<div class="pkadm mono"><button type="button" class="btn ghost2" data-pk="start" data-rd="' + rd + '">START THE CLOCK NOW</button></div>' : '') + '</section>';
+    }
+    if(R.on){
+      var on = R.on, mine = on === me, can = mine || boss, pct = Math.min(100, Math.max(0, (R.deadline - now) / (K.clockH * 3600e3) * 100));
+      h += '<div class="pkon"><img src="' + helm(on) + '" alt=""><div><div class="pkk mono">' + (mine ? 'YOU’RE ON THE CLOCK' : 'ON THE CLOCK') + '</div><b>' + esc(D.NAME[on]) + '</b><i class="mono">' + sd(on) + ' SEED' + (R.missed.indexOf(on) > -1 ? ' · LAST CHANCE — MISS IT AND YOU GET THE HIGHEST SEED LEFT' : '') + '</i></div>' +
+        '<div class="pkt"><div class="pkcd mono" data-cd="' + R.deadline + '">' + dur(R.deadline - now) + '</div><div class="pkbar"><span data-bar="' + R.deadline + '" style="width:' + pct.toFixed(1) + '%"></span></div><i class="mono">PICK BY ' + tm(R.deadline) + '</i></div></div>';
+      var av = R.avail.filter(function(x){ return x !== on; });
+      h += '<div class="pkk2 mono">' + (can ? (mine ? 'TAP A TEAM TO PICK YOUR OPPONENT' : 'COMMISH: RECORD THE PICK FOR ' + sh(on)) : 'AVAILABLE') + '</div><div class="pkav">' + av.map(function(x){
+        return '<' + (can ? 'button type="button" data-pick="' + x + '"' : 'div') + ' class="pkt2"><span class="bksd">' + sd(x) + '</span><img src="' + helm(x) + '" alt=""><span><b>' + esc(D.NAME[x]) + '</b><i class="mono">' + D.recStr(B.rec[x]) + ' · ' + D.ptsC(B.rec[x] ? B.rec[x].pf : 0) + ' PF</i></span></' + (can ? 'button' : 'div') + '>'; }).join('') + '</div>';
+      if(!me && !boss) h += '<div class="pkk2 mono">IS IT YOUR PICK? <a href="' + D.href('myteam') + '">SIGN IN</a> TO MAKE IT HERE.</div>';
+    } else if(R.done){
+      h += '<div class="pkwait"><div class="pkbig mono">' + (rd === 'sf' ? 'THE SEMIFINALS ARE SET' : 'THE BRACKET IS SET') + '</div>' + (rd === 'r1' ? '<div class="pksub mono" style="margin-top:8px">THE SEMIFINAL PICK OPENS ' + esc(DAYF.format(new Date(K.open.sf)).toUpperCase()) + ' · ' + tm(K.open.sf).toUpperCase() + '</div>' : '') + '<button type="button" class="btn" data-pkcard="set">◩ GROUP-CHAT CARD</button></div>';
+    }
+    // the log
+    var ev = (R.ev || []).slice().reverse();
+    if(ev.length) h += '<div class="pklog">' + ev.map(function(e, i){
+      var n = R.ev.length - 1 - i;
+      if(e.k === 'miss') return '<div class="pkl pkmiss"><span class="mono">' + tm(e.at) + '</span><b>⏱ ' + esc(D.NAME[e.by]) + ' ran out of time</b><i class="mono">' + (rd === 'sf' ? 'THE NEXT SEED PICKS INSTEAD' : 'LOSES ITS TURN · DROPS BEHIND THE NEXT SEED') + '</i></div>';
+      return '<div class="pkl"><span class="mono">' + tm(e.at) + '</span><img src="' + helm(e.by) + '" alt=""><b>' + esc(D.SHORT[e.by] || D.NAME[e.by]) + (e.k === 'auto' ? ' gets ' : ' picks ') + esc(D.NAME[e.pick]) + '</b><i class="mono">' + (e.k === 'auto' ? 'CLOCK RAN OUT · ASSIGNED' : 'TOOK ' + took(e.took)) + '</i><button type="button" class="btn ghost2" data-pkcard="' + n + '">◩ CARD</button></div>'; }).join('') + '</div>';
+    if(boss) h += '<div class="pkadm mono"><span>COMMISH</span>' + ((R.ev || []).some(function(e){ return e.k === 'pick'; }) ? '<button type="button" class="btn ghost2" data-pk="undo" data-rd="' + rd + '">UNDO LAST PICK</button>' : '') + '</div>';
+    return h + '</section>';
+  }
+  function tick(){
+    var now = nowS(), stale = false;
+    document.querySelectorAll('[data-cd]').forEach(function(el){ var t = +el.getAttribute('data-cd'); el.textContent = dur(t - now); if(t - now < 60e3) el.classList.add('pklow'); if(t <= now) stale = true; });
+    document.querySelectorAll('[data-bar]').forEach(function(el){ var t = +el.getAttribute('data-bar'); el.style.width = Math.max(0, Math.min(100, (t - now) / (S.B.clock.clockH * 3600e3) * 100)).toFixed(2) + '%'; });
+    if(stale && !S.busy && now - (S.lastLoad || 0) > 4000) load();
+  }
+
+  // ---- the group-chat card: a 1080×1350 PNG ----
+  var IMG = {};
+  function img(src){ return IMG[src] = IMG[src] || new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = function(){ res(null); }; i.src = src; }); }
+  function fonts(){ return Promise.all(['400 40px "Alfa Slab One"', '400 40px Shrikhand', '700 40px "Zilla Slab"', '700 20px "Courier Prime"'].map(function(f){ return document.fonts && document.fonts.load(f).catch(function(){}); })); }
+  function fit(c, txt, font, size, max){ do { c.font = font.replace('#', size); size -= 2; } while(c.measureText(txt).width > max && size > 12); return size + 2; }
+  function spaced(c, t, x, y, sp, align){ var w = 0, i; for(i = 0; i < t.length; i++) w += c.measureText(t[i]).width + (i < t.length - 1 ? sp : 0); var sx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x, ta = c.textAlign; c.textAlign = 'left'; for(i = 0; i < t.length; i++){ c.fillText(t[i], sx, y); sx += c.measureText(t[i]).width + sp; } c.textAlign = ta; }
+  function frame(c, Wd, Ht){
+    var g = c.createLinearGradient(0, 0, Wd, Ht); g.addColorStop(0, '#102542'); g.addColorStop(1, '#1b3a63'); c.fillStyle = g; c.fillRect(0, 0, Wd, Ht);
+    c.save(); c.globalAlpha = .05; c.strokeStyle = '#F7EFDB'; c.lineWidth = 18; for(var x = -Ht; x < Wd; x += 70){ c.beginPath(); c.moveTo(x, Ht); c.lineTo(x + Ht, 0); c.stroke(); } c.restore();
+    c.fillStyle = '#c8282d'; c.fillRect(0, 0, Wd, 14); c.fillRect(0, Ht - 14, Wd, 14);
+    c.strokeStyle = '#E0A72B'; c.lineWidth = 4; c.strokeRect(34, 44, Wd - 68, Ht - 88);
+  }
+  function helmAt(c, im, cx, cy, w, flip){ if(!im) return; var h = w * im.height / im.width; c.save(); c.translate(cx, cy); if(flip) c.scale(-1, 1); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 30; c.shadowOffsetY = 16; c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
+  function makeCard(kind){
+    var B = S.B, K = B.clock, rd = S.round, R = K[rd], Wk = rd === 'sf' ? B.weeks[1] : B.weeks[0], e = kind === 'set' ? null : R.ev[+kind];
+    var pair = e ? [e.by, e.pick] : null, nx = null;
+    if(e){ var later = R.ev.slice(+kind + 1); if(!later.length && R.on) nx = { id:R.on, dl:R.deadline }; }
+    var games = kind === 'set' ? (rd === 'sf' && R.games ? R.games : B.R1.map(function(g){ return [g.a, g.b]; })) : null;
+    var srcs = ['h/logo.webp'].concat(pair || [].concat.apply([], games || [])).map(function(x){ return x === 'h/logo.webp' ? x : helm(x); });
+    return Promise.all([fonts()].concat(srcs.map(img))).then(function(L){
+      var I = L.slice(1), Wd = 1080, Ht = 1350, cv = document.createElement('canvas'); cv.width = Wd; cv.height = Ht; var c = cv.getContext('2d');
+      frame(c, Wd, Ht);
+      if(I[0]){ c.drawImage(I[0], Wd / 2 - 60, 74, 120, 120 * I[0].height / I[0].width); }
+      c.fillStyle = '#E0A72B'; c.font = '700 26px "Courier Prime"'; spaced(c, D.bowl().toUpperCase() + ' PLAYOFFS', Wd / 2, 250, 6, 'center');
+      c.fillStyle = '#9FB4CC'; c.font = '700 22px "Courier Prime"'; spaced(c, (rd === 'sf' ? 'SEMIFINALS' : 'ROUND 1') + ' · WEEK ' + Wk, Wd / 2, 286, 5, 'center');
+      if(pair){
+        var auto = e.k === 'auto', head = auto ? 'TIME’S UP' : 'THE PICK IS IN';
+        c.fillStyle = '#F7EFDB'; c.textAlign = 'center'; fit(c, head, '400 #px "Alfa Slab One"', 112, 900); c.fillText(head, Wd / 2, 410);
+        var sub = (D.SHORT[e.by] || D.NAME[e.by]) + (auto ? ' gets ' : ' picks ') + (D.SHORT[e.pick] || D.NAME[e.pick]);
+        c.fillStyle = '#E0A72B'; fit(c, sub, '400 #px Shrikhand', 64, 900); c.fillText(sub, Wd / 2, 500);
+        helmAt(c, I[1], 290, 720, 430, false); helmAt(c, I[2], 790, 720, 430, true);
+        c.fillStyle = '#c8282d'; c.beginPath(); c.arc(Wd / 2, 720, 62, 0, 7); c.fill(); c.strokeStyle = '#F7EFDB'; c.lineWidth = 5; c.stroke();
+        c.fillStyle = '#F7EFDB'; c.font = '400 54px "Alfa Slab One"'; c.textAlign = 'center'; c.fillText('VS', Wd / 2, 740);
+        [[e.by, 270], [e.pick, 810]].forEach(function(t){
+          var id = t[0], x = t[1], r = B.rec[id];
+          c.fillStyle = '#E0A72B'; c.font = '400 40px "Alfa Slab One"'; c.textAlign = 'center'; c.fillText(sd(id) + ' SEED', x, 920);
+          c.fillStyle = '#F7EFDB'; fit(c, D.NAME[id], '700 #px "Zilla Slab"', 46, 430); c.fillText(D.NAME[id], x, 976);
+          c.fillStyle = '#9FB4CC'; c.font = '700 24px "Courier Prime"'; spaced(c, D.recStr(r) + ' · ' + D.ptsC(r ? r.pf : 0) + ' PF', x, 1016, 2, 'center');
+        });
+        c.fillStyle = 'rgba(13,31,56,.75)'; c.fillRect(70, 1070, Wd - 140, nx ? 150 : 100);
+        c.fillStyle = '#F7EFDB'; c.font = '700 26px "Courier Prime"'; spaced(c, auto ? 'THE CLOCK RAN OUT · ' + tm(e.at).toUpperCase() : 'PICKED ' + tm(e.at).toUpperCase() + ' · TOOK ' + took(e.took), Wd / 2, 1118, 3, 'center');
+        if(nx){ c.fillStyle = '#E0A72B'; c.font = '700 26px "Courier Prime"'; spaced(c, 'ON THE CLOCK: ' + (D.SHORT[nx.id] || D.NAME[nx.id]).toUpperCase() + ' (' + sd(nx.id) + ') · UNTIL ' + tm(nx.dl).toUpperCase(), Wd / 2, 1170, 3, 'center'); }
+        else if(R.done){ c.fillStyle = '#E0A72B'; c.font = '700 26px "Courier Prime"'; spaced(c, rd === 'sf' ? 'THE SEMIFINALS ARE SET' : 'THE BRACKET IS SET', Wd / 2, 1170, 4, 'center'); }
+      } else {
+        var head2 = rd === 'sf' ? 'SEMIFINALS SET' : 'THE BRACKET IS SET';
+        c.fillStyle = '#F7EFDB'; c.textAlign = 'center'; fit(c, head2, '400 #px "Alfa Slab One"', 100, 900); c.fillText(head2, Wd / 2, 400);
+        var n = games.length, top = 450, gh = rd === 'sf' ? 300 : 175;
+        games.forEach(function(g, k){
+          var y = top + k * gh + (rd === 'sf' ? 40 : 0), mid = y + gh / 2 - 8;
+          c.fillStyle = 'rgba(13,31,56,.6)'; c.fillRect(70, y, Wd - 140, gh - 22); c.strokeStyle = '#2C4C78'; c.lineWidth = 2; c.strokeRect(70, y, Wd - 140, gh - 22);
+          var hw = rd === 'sf' ? 230 : 150;
+          helmAt(c, I[1 + k * 2], 70 + 20 + hw / 2, mid - 4, hw, false); helmAt(c, I[2 + k * 2], Wd - 70 - 20 - hw / 2, mid - 4, hw, true);
+          c.textAlign = 'center'; c.fillStyle = '#E0A72B'; c.font = '700 20px "Courier Prime"';
+          spaced(c, rd === 'sf' ? (k ? 'THE OTHER TWO' : 'THE PICK') : k < 3 ? sd(g[0]) + ' SEED’S PICK' : 'THE TWO NOBODY PICKED', Wd / 2, mid - 36, 3, 'center');
+          var t = (D.SHORT[g[0]] || D.NAME[g[0]]) + '  vs  ' + (D.SHORT[g[1]] || D.NAME[g[1]]);
+          c.fillStyle = '#F7EFDB'; fit(c, t, '700 #px "Zilla Slab"', 44, Wd - 140 - hw * 2 - 60); c.fillText(t, Wd / 2, mid + 14);
+          c.fillStyle = '#9FB4CC'; c.font = '700 20px "Courier Prime"'; spaced(c, '(' + sd(g[0]) + ') ' + D.recStr(B.rec[g[0]]) + '   ·   (' + sd(g[1]) + ') ' + D.recStr(B.rec[g[1]]), Wd / 2, mid + 48, 2, 'center');
+        });
+      }
+      c.fillStyle = '#E0A72B'; c.font = '700 24px "Courier Prime"'; spaced(c, 'DUBCEY.PARTY/BRACKET', Wd / 2, Ht - 70, 6, 'center');
+      return cv;
+    });
+  }
+  function showCard(kind){
+    var m = $('pkm'); if(!m){ m = document.createElement('div'); m.id = 'pkm'; m.className = 'pkm'; document.body.appendChild(m); }
+    m.innerHTML = '<div class="pkmb"><div class="bar mono"><span>GROUP-CHAT CARD</span><button type="button" class="pkx" data-pkx>✕</button></div><div class="pkmi mono">DRAWING…</div><div class="pkma"></div></div>'; m.hidden = false;
+    makeCard(kind).then(function(cv){
+      var blobP = new Promise(function(res){ cv.toBlob(res, 'image/png'); });
+      m.querySelector('.pkmi').innerHTML = ''; var im = new Image(); im.src = cv.toDataURL('image/png'); im.alt = 'Matchup card'; m.querySelector('.pkmi').appendChild(im);
+      var fn = 'dubcey-' + (kind === 'set' ? 'bracket-set' : 'pick') + '.png', share = navigator.canShare && navigator.canShare({ files:[new File([new Blob(['x'], { type:'image/png' })], fn, { type:'image/png' })] });
+      m.querySelector('.pkma').innerHTML = (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write ? '<button type="button" class="btn" data-pkcopy>COPY IMAGE</button>' : '') + (share ? '<button type="button" class="btn" data-pkshare>SHARE…</button>' : '') + '<a class="btn ghost2" download="' + fn + '" href="' + im.src + '">DOWNLOAD</a>';
+      S.card = { blobP:blobP, fn:fn };
+    });
+  }
+  document.addEventListener('click', function(e){
+    var t;
+    if((t = e.target.closest('[data-pkcard]'))) return showCard(t.getAttribute('data-pkcard'));
+    if(e.target.closest('[data-pkx]') || e.target.id === 'pkm'){ $('pkm').hidden = true; return; }
+    if(e.target.closest('[data-pkcopy]')){ navigator.clipboard.write([new ClipboardItem({ 'image/png':S.card.blobP })]).then(function(){ toast('COPIED — PASTE IT IN THE GROUP CHAT'); }, function(){ toast('COPY DIDN’T WORK — TRY DOWNLOAD', true); }); return; }
+    if(e.target.closest('[data-pkshare]')){ S.card.blobP.then(function(b){ return navigator.share({ files:[new File([b], S.card.fn, { type:'image/png' })] }); }).catch(function(){}); return; }
+    if((t = e.target.closest('button[data-pick]'))){
+      var K = S.B.clock, rd = S.round, R = K[rd], id = t.getAttribute('data-pick'), mine = R.on === (S.me.franchise || K.me);
+      if(!confirm((mine ? 'Pick ' : 'Record ' + (D.NAME[R.on] || '') + ' picking ') + D.NAME[id] + '? This can’t be changed.')) return;
+      S.busy = true; t.disabled = true;
+      D.pickNow({ round:rd, pick:id }).then(function(r){ S.busy = false; if(r && r.ok){ toast('PICK IN'); S.justPicked = true; load(r); } else { t.disabled = false; toast((r && r.error) || 'COULDN’T SAVE', true); } });
+      return;
+    }
+    if((t = e.target.closest('[data-pk]'))){
+      var a = t.getAttribute('data-pk'), body = { round:t.getAttribute('data-rd') };
+      if(a === 'undo'){ if(!confirm('Undo the last pick?')) return; body.undo = 1; } else { if(!confirm('Start the clock now?')) return; body.start = 1; }
+      D.pickNow(body).then(function(r){ if(r && r.ok){ toast('DONE'); load(r); } else toast((r && r.error) || 'COULDN’T SAVE', true); });
+    }
+  });
   function toast(m, bad){ var t = $('toast'); t.textContent = m; t.className = 'toast mono' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function(){ t.hidden = true; }, 2600); }
   function seedNo(id){ var i = S.B.seeds.indexOf(id); return i > -1 ? i + 1 : ''; }
   function tag(id){ var i = S.B.seeds.indexOf(id), d = D.div(id); return i < 0 ? '' : i < 3 ? '♔ ' + (d ? d.name.toUpperCase() : 'DIVISION') + ' CHAMPS' : i < 6 ? 'BEST RECORD' : 'FREE-FOR-ALL'; }
@@ -15,20 +164,22 @@
   function draw(){
     var B = S.B; if(!B){ $('bkb').innerHTML = '<div class="card"><div class="ld mono">THE BRACKET ISN’T READY YET.</div></div>'; return; }
     var W = B.weeks, boss = !!S.me.commish, step = B.picks.length;
-    $('bkst').textContent = B.champ ? 'FINAL' : B.done >= W[0] ? 'PLAYOFFS UNDER WAY' : B.ffDone ? 'FIELD SET · PICKS NEXT' : B.regDone ? 'SIX SET · TWO TO COME' : 'IF THE SEASON ENDED TODAY';
+    var CK = B.clock, CR = CK && CK.field && (CK.sf && (CK.sf.on || CK.sf.started) ? CK.sf : CK.r1);
+    $('bkst').textContent = CR && CR.on ? 'ON THE CLOCK · ' + (D.SHORT[CR.on] || '').toUpperCase() : B.champ ? 'FINAL' : B.done >= W[0] ? 'PLAYOFFS UNDER WAY' : B.ffDone ? 'FIELD SET · PICKS NEXT' : B.regDone ? 'SIX SET · TWO TO COME' : 'IF THE SEASON ENDED TODAY';
     // the field
-    var cards = B.order.slice(0, 6).map(function(id, i){ return '<a class="bkf' + (i < 3 ? ' bkcrown' : '') + '" href="' + D.href('teams', 'f=' + id) + '"><span class="bkfs">' + (i + 1) + '</span><img src="' + helm(id) + '" alt=""><b>' + esc(D.NAME[id]) + '</b><i class="mono">' + D.recStr(B.rec[id]) + ' · ' + tag(id) + (id === B.pf ? ' · POINTS TITLE' : '') + '</i></a>'; }).join('') +
+    var cards = (B.clock && B.clock.field ? B.seeds : B.order).slice(0, 6).map(function(id, i){ return '<a class="bkf' + (i < 3 ? ' bkcrown' : '') + '" href="' + D.href('teams', 'f=' + id) + '"><span class="bkfs">' + (i + 1) + '</span><img src="' + helm(id) + '" alt=""><b>' + esc(D.NAME[id]) + '</b><i class="mono">' + D.recStr(B.rec[id]) + ' · ' + tag(id) + (id === B.pf ? ' · POINTS TITLE' : '') + '</i></a>'; }).join('') +
       [0, 1].map(function(k){ var id = B.ffIn[k]; return id ? '<a class="bkf bkffa" href="' + D.href('teams', 'f=' + id) + '"><span class="bkfs">' + (7 + k) + '</span><img src="' + helm(id) + '" alt=""><b>' + esc(D.NAME[id]) + '</b><i class="mono">' + D.recStr(B.rec[id]) + ' · WON THE FREE-FOR-ALL</i></a>' :
         '<a class="bkf bktbd" href="' + D.href('scores', 'w=' + D.SEASON.ffaWeek) + '"><span class="bkfs">' + (7 + k) + '</span><span class="bkq">?</span><b>Free-For-All</b><i class="mono">WEEK ' + D.SEASON.ffaWeek + ' · ' + B.ffa.map(function(x){ return esc((D.SHORT[x.id] || '').toUpperCase()); }).join(' / ') + '</i></a>'; }).join('');
     var h = '<section class="bkhero"><div class="bkhk mono"><span>THE FIELD</span><span>' + (B.ffDone ? 'ALL EIGHT SET' : 'SIX SET · THE FREE-FOR-ALL DECIDES THE LAST TWO') + '</span></div><div class="bkfield">' + cards + '</div></section>';
     // the picks
+    if(B.clock) h += clockHTML(); else {
     var on = B.ffIn.length === 2 && step < 3 ? step : -1;
     h += '<section class="card bkpick"><div class="bar mono"><span>WEEK ' + W[0] + ' · PICK YOUR OPPONENT</span><span>1 SEED PICKS FIRST</span></div><div class="bkps">' + [0, 1, 2].map(function(i){ var id = B.seeds[i], p = B.picks[i];
       return '<div class="bkp' + (i === on ? ' bkon' : '') + '"><img src="' + helm(id) + '" alt=""><div><b>' + esc(D.SHORT[id]) + '</b><i class="mono">' + (i + 1) + ' SEED · PICK ' + (i + 1) + '</i></div><span class="mono bkpv">' + (p ? 'PICKED <b>' + esc((D.SHORT[p] || '').toUpperCase()) + '</b>' : i === on ? 'ON THE CLOCK' : B.ffIn.length < 2 ? 'AFTER THE FREE-FOR-ALL' : 'WAITING') + '</span>' +
         (boss && i === on ? '<select class="bksel" data-pick="' + i + '"><option value="">Record the pick…</option>' + B.left.map(function(x){ return '<option value="' + x + '">' + esc(D.NAME[x]) + ' (' + seedNo(x) + ')</option>'; }).join('') + '</select>' : '') + '</div>'; }).join('') + '</div>' +
       (B.pool.length ? '<div class="bkpool mono"><span>STILL AVAILABLE</span>' + B.left.map(function(x){ return '<em><img src="' + helm(x) + '" alt="">' + esc((D.SHORT[x] || '').toUpperCase()) + ' (' + seedNo(x) + ')</em>'; }).join('') + '</div>' : '') +
       (boss && B.sfRem.length && !B.raw.sf ? '<div class="bkpool mono"><span>SEMIFINAL PICK · ' + esc((D.SHORT[B.sfTop] || '').toUpperCase()) + ' CHOOSES</span><select class="bksel" data-sf><option value="">Record the pick…</option>' + B.sfRem.filter(function(x){ return x !== B.sfTop; }).map(function(x){ return '<option value="' + x + '">' + esc(D.NAME[x]) + '</option>'; }).join('') + '</select></div>' : '') +
-      (boss && (B.picks.length || B.raw.sf) ? '<div class="bkpool mono"><button type="button" class="btn ghost2" data-reset>UNDO THE LAST PICK</button></div>' : '') + '</section>';
+      (boss && (B.picks.length || B.raw.sf) ? '<div class="bkpool mono"><button type="button" class="btn ghost2" data-reset>UNDO THE LAST PICK</button></div>' : '') + '</section>'; }
     // the bracket
     var unl = B.picks.length === 3 ? null : ['UNPICKED', 'UNPICKED'];
     h += '<section class="bkbr"><div class="bkcol"><div class="bkch mono">ROUND 1 · WEEK ' + W[0] + '</div>' + B.R1.map(function(g, i){ return game(g, i < 3 ? (i + 1) + ' SEED’S PICK' : 'THE TWO NOBODY PICKED', i < 3 ? [null, B.ffIn.length < 2 ? 'TBD' : 'PICK ' + (i + 1)] : unl); }).join('') + '</div>' +
@@ -40,9 +191,16 @@
     $('bkb').innerHTML = h;
   }
   function save(P){ return D.save('bracket', P).then(function(r){ if(r && r.ok){ toast('SAVED'); load(); } else toast((r && r.error) || 'COULDN’T SAVE', true); }); }
-  function load(){ D.bracket().then(function(B){ S.B = B; draw(); }).catch(function(){ S.B = null; draw(); }); }
+  function load(K){
+    S.lastLoad = Date.now();
+    var go = function(K){ if(K) K._at = Date.now(); return D.bracket(K || null).then(function(B){ S.B = B; draw();
+      if(S.justPicked && B && B.clock){ S.justPicked = false; var R = B.clock[S.round]; if(R && R.ev && R.ev.length) showCard(String(R.ev.length - 1)); } }); };
+    (K && K.ok ? go(K) : D.picks().then(go)).catch(function(){ S.B = null; draw(); });
+  }
+  setInterval(function(){ if(S.B && S.B.clock) tick(); }, 1000);
+  setInterval(function(){ if(S.B && S.B.clock && !document.hidden && !S.busy) load(); }, 30000);
   document.addEventListener('change', function(e){
-    var p = e.target.closest('[data-pick]'), f = e.target.closest('[data-sf]'); if(!(p || f) || !e.target.value) return;
+    var p = e.target.closest('select[data-pick]'), f = e.target.closest('[data-sf]'); if(!(p || f) || !e.target.value) return;
     var P = JSON.parse(JSON.stringify(S.B.raw || {}));
     if(p){ P.r1 = S.B.picks.concat([e.target.value]); } else P.sf = e.target.value;
     save(P);

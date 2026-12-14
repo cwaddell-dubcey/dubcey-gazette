@@ -309,20 +309,32 @@
   // the name a week goes by, if any: Rivalry Week, the Free-For-All, the playoff rounds
   D.weekName = function(w){ w = +w; var S = D.SEASON; return w === S.rivalryWeek ? 'Rivalry Week' : w === S.ffaWeek ? 'Free-For-All' : (S.playoffs && S.playoffs[w]) ? (w === 17 ? D.bowl() : String(S.playoffs[w]).replace(/^PLAYOFFS \u00b7 /, '').replace(/^./, function(c){ return c; })) : ''; };
   D.recStr = function(r){ return r ? r.w + '-' + r.l + (r.t ? '-' + r.t : '') : ''; };
-  D.bracket = function(){
+  // the pick clock (server-kept): who's on the clock, the deadline, picks made and turns lost. Preview: localStorage dcPicks
+  D.picks = function(){
+    if(D.LOCAL){ var v = null; try{ v = JSON.parse(localStorage.getItem('dcPicks') || 'null'); }catch(e){} if(v) v.now = Date.now() + (v.skew || 0); return Promise.resolve(v); }
+    return fetch('/data/picks', { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  };
+  D.pickNow = function(body){
+    if(D.LOCAL) return Promise.resolve({ ok:false, error:'Picks only work on the live site.' });
+    return fetch('/data/picks', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }).then(function(r){ return r.json(); }).catch(function(){ return { ok:false, error:'Couldn\u2019t reach the site.' }; });
+  };
+  D.bracket = function(PK){
     var FW = D.SEASON.ffaWeek, PW = Object.keys(D.SEASON.playoffs || {}).map(Number).sort();
-    return Promise.all([D.seeds(), D.content('bracket').catch(function(){ return null; }), D.doneWeek().catch(function(){ return { w:0 }; })].concat([FW].concat(PW).map(function(w){ return D.week(w); }))).then(function(X){
+    return Promise.all([D.seeds(), D.content('bracket').catch(function(){ return null; }), D.doneWeek().catch(function(){ return { w:0 }; }), PK !== undefined ? PK : D.picks()].concat([FW].concat(PW).map(function(w){ return D.week(w); }))).then(function(X){
       var Z = X[0]; if(!Z) return null;
-      var P = X[1] || {}, done = X[2].w || 0, res = {}, O = Z.order;
+      var P = X[1] || {}, done = X[2].w || 0, res = {}, O = Z.order, K = X[3] || null;
+      X.splice(3, 1);
       [FW].concat(PW).forEach(function(w, i){ var by = {}; (X[3 + i] || []).forEach(function(r){ by[r.id] = r; }); res[w] = by; });
       // Free-For-All: the two best totals with head starts (ties: more bench points), listed by Week 13 rank
       var ffa = O.slice(6, 10).map(function(id, i){ var r = res[FW][id] || { s:0, bench:0 }; return { id:id, rk:i + 7, hs:[100, 50, 0, 0][i], s:r.s, bench:r.bench, tot:r.s + [100, 50, 0, 0][i] }; });
       var ffDone = done >= FW, ffIn = ffDone ? ffa.slice().sort(function(a, b){ return b.tot - a.tot || b.bench - a.bench; }).slice(0, 2).sort(function(a, b){ return a.rk - b.rk; }).map(function(x){ return x.id; }) : (P.ffa || []);
-      var seeds = O.slice(0, 6).concat(ffIn.length === 2 ? ffIn : []);
+      var seeds = K && K.field && K.field.length === 8 ? K.field.slice() : O.slice(0, 6).concat(ffIn.length === 2 ? ffIn : []);
+      if(K && K.field && K.field.length === 8){ ffIn = K.field.slice(6); ffDone = true; }
       var seedOf = function(id){ return seeds.indexOf(id) + 1; };
       function game(a, b, w){ var g = { a:a, b:b, w:w, win:'' }; if(a && b && done >= w){ var x = res[w][a], y = res[w][b]; if(x && y && (x.s || y.s)){ g.sa = x.s; g.sb = y.s; g.win = x.s > y.s || (x.s === y.s && x.bench >= y.bench) ? a : b; } } else if(a && b && res[w][a] && res[w][b]){ g.sa = res[w][a].s; g.sb = res[w][b].s; g.live = g.sa > 0 || g.sb > 0; } return g; }
       // round 1: seeds 1–3 pick in order from the other five; the two left over play each other (seeds 4–5)
-      var r1p = (P.r1 || []).slice(0, 3), pool = seeds.length === 8 ? seeds.slice(3) : [], left = pool.filter(function(id){ return r1p.indexOf(id) < 0; });
+      var r1p = K && K.r1 ? seeds.slice(0, 3).map(function(c){ return K.r1.picks[c] || ''; }) : (P.r1 || []).slice(0, 3), pool = seeds.length === 8 ? seeds.slice(3) : [], left = pool.filter(function(id){ return r1p.indexOf(id) < 0; });
+      if(K && K.r1) left = K.r1.avail.slice();
       var R1 = [0, 1, 2].map(function(i){ return game(seeds[i], r1p[i] || '', PW[0]); });
       var un = r1p.filter(Boolean).length === 3 ? left.slice().sort(function(a, b){ return seedOf(a) - seedOf(b); }) : [];
       R1.push(game(un[0] || '', un[1] || '', PW[0])); R1[3].unpicked = true;
@@ -330,9 +342,10 @@
       var rankOf = function(id){ var i = seeds.indexOf(id); if(i < 3) return i; if(un.indexOf(id) > -1) return 3 + un.indexOf(id); return 10 + i; };
       var w1 = R1.map(function(g){ return g.win; }), SF = [game('', '', PW[1]), game('', '', PW[1])], top = '';
       if(w1.every(Boolean)){ var rem = w1.slice().sort(function(a, b){ return rankOf(a) - rankOf(b); }); top = rem[0];
-        if(P.sf && rem.indexOf(P.sf) > 0){ var oth = rem.filter(function(x){ return x !== top && x !== P.sf; }); SF = [game(top, P.sf, PW[1]), game(oth[0], oth[1], PW[1])]; } else SF[0].a = top; }
+        if(K && K.sf && K.sf.games && K.sf.games.length === 2) SF = [game(K.sf.games[0][0], K.sf.games[0][1], PW[1]), game(K.sf.games[1][0], K.sf.games[1][1], PW[1])];
+        else if(P.sf && rem.indexOf(P.sf) > 0){ var oth = rem.filter(function(x){ return x !== top && x !== P.sf; }); SF = [game(top, P.sf, PW[1]), game(oth[0], oth[1], PW[1])]; } else SF[0].a = top; }
       var FN = game(SF[0].win || '', SF[1].win || '', PW[2]), lose = function(g){ return g.win ? (g.win === g.a ? g.b : g.a) : ''; }, TP = game(lose(SF[0]), lose(SF[1]), PW[2]);
-      return { seeds:seeds, order:O, rec:Z.rec, pf:Z.pf, regDone:Z.done, ffa:ffa, ffDone:ffDone, ffIn:ffIn, picks:r1p, pool:pool, left:left, unpicked:un, R1:R1, SF:SF, FN:FN, TP:TP, third:TP.win, sfTop:top, sfRem:w1.every(Boolean) ? w1 : [], champ:FN.win, done:done, weeks:PW, raw:P };
+      return { seeds:seeds, order:O, rec:Z.rec, pf:Z.pf, regDone:Z.done, ffa:ffa, ffDone:ffDone, ffIn:ffIn, picks:r1p, pool:pool, left:left, unpicked:un, R1:R1, SF:SF, FN:FN, TP:TP, third:TP.win, sfTop:top, sfRem:w1.every(Boolean) ? w1 : [], champ:FN.win, done:done, weeks:PW, raw:P, clock:K };
     });
   };
   D.usd = function(v){ return '$' + Math.round(D.num(v)).toLocaleString('en-US'); };

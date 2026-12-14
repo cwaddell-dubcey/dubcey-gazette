@@ -171,10 +171,15 @@
   // the playoff field: the lead story on the home page from the end of the regular season until the title game is decided
   D.bracket().then(function(B){
     if(!B || !B.regDone){ $('hpo').hidden = true; hcSet('hpo', ''); return; }
-    var O = B.order, nm = function(id){ return esc(D.SHORT[id] || D.NAME[id]); }, fn = function(id){ return esc(D.NAME[id] || id); }, d = function(id){ var x = D.div(id); return x ? x.name.toUpperCase() : ''; };
+    var O = B.clock && B.clock.field ? B.seeds : B.order, nm = function(id){ return esc(D.SHORT[id] || D.NAME[id]); }, fn = function(id){ return esc(D.NAME[id] || id); }, d = function(id){ var x = D.div(id); return x ? x.name.toUpperCase() : ''; };
     var tile = function(id, i){ return '<span class="hpot' + (i < 3 ? ' c' : '') + '"><u>' + (i + 1) + '</u><img src="' + helm(id) + '" alt=""><b>' + nm(id) + '</b><i class="mono">' + (i < 3 ? '♔ ' + d(id) : i < 6 ? 'BEST RECORD' : 'FREE-FOR-ALL') + ' · ' + D.recStr(B.rec[id]) + '</i></span>'; };
     var k, h, p;
     if(B.champ){ k = esc(D.bowl().toUpperCase()) + ' · FINAL'; h = esc(D.NAME[B.champ]) + ' win ' + esc(D.bowl()); p = 'The ' + D.Y + ' Dubcey champions. See how the bracket played out.'; }
+    else if(B.clock && B.clock.field && ((B.clock.sf && B.clock.sf.on) || (B.clock.r1 && B.clock.r1.on))){
+      var CR = B.clock.sf && B.clock.sf.on ? B.clock.sf : B.clock.r1, TF = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', hour:'numeric', minute:'2-digit' });
+      k = 'ON THE CLOCK · ' + (CR === B.clock.sf ? 'SEMIFINAL PICK' : 'ROUND 1 PICKS'); h = fn(CR.on) + ' are on the clock';
+      p = 'Their pick is due by ' + TF.format(new Date(CR.deadline)) + ' ET.' + (CR.ev || []).filter(function(e){ return e.k !== 'miss'; }).map(function(e){ return ' ' + fn(e.by) + (e.k === 'auto' ? ' got ' : ' picked ') + fn(e.pick) + '.'; }).join('');
+    }
     else if(B.done >= B.weeks[0]){ k = 'THE PLAYOFFS'; h = 'The bracket is live'; p = 'Eight teams, three rounds, one Dubcey. Follow every game on the bracket.'; }
     else if(B.ffIn.length === 2){ k = 'THE PLAYOFF FIELD IS SET'; h = 'Eight teams. Now the champions pick.'; p = fn(B.ffIn[0]) + ' and ' + fn(B.ffIn[1]) + ' won the Free-For-All. ' + fn(O[0]) + ' pick their first-round opponent first, then ' + fn(O[1]) + ', then ' + fn(O[2]) + '.'; }
     else { k = 'BREAKING · THE PLAYOFF FIELD'; h = 'The division champions are crowned'; p = fn(O[0]) + ' win ' + esc(D.div(O[0]) ? D.div(O[0]).name : 'their division') + ' and the No. 1 seed' + (B.pf === O[0] ? ', plus the regular-season points title' : '') + '. ' + fn(O[1]) + ' take ' + esc(D.div(O[1]) ? D.div(O[1]).name : 'their division') + ' and No. 2, and ' + fn(O[2]) + ' take ' + esc(D.div(O[2]) ? D.div(O[2]).name : 'their division') + ' and No. 3. The Free-For-All fills the last two spots.'; }
