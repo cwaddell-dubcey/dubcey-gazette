@@ -3957,4 +3957,16 @@ button.pkt2:disabled{opacity:.5;cursor:wait}
   .pklog,.pkk2,.pkadm{padding-left:14px;padding-right:14px}
 }
 .hpos.hpos4,.hpos.hpos8.hpos4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:700px){.hpos.hpos4,.hpos.hpos8.hpos4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.hpos.hpos4,.hpos.hpos8.hpos4{grid-template-columns:1fr}}
+/* home banner: Round 1 matchup tiles */
+.hpom{display:block;background:#16304F;border:1.5px solid #E0A72B;padding:8px 10px 10px;min-width:0;text-align:center}
+.hpom>u{display:block;text-decoration:none;font-size:9px;letter-spacing:.14em;color:#E0A72B;margin-bottom:4px}
+.hpmr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px}
+.hpmr em{font:400 13px 'Alfa Slab One',serif;font-style:normal;color:#c8282d;letter-spacing:0}
+.hpms{min-width:0}
+.hpms img{width:100%;max-width:86px;height:56px;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
+.hpms img.fl{transform:scaleX(-1)}
+.hpms b{display:block;font:700 14px/1.1 'Zilla Slab',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.hpms i{display:block;font-style:normal;font-size:8.5px;letter-spacing:.06em;color:#9FB4CC;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpms.w b{color:#E0A72B}
+@media (max-width:700px){.hpms img{height:46px}.hpom{padding:6px 10px 8px}}

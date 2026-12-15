@@ -64,16 +64,30 @@
   shelf(D.IDS);
   D.records().then(function(r){ REC = r.rec; if(r.order.length) shelf(r.order); slate(); takesRec(); });
 
+  function poSlate(w, sc){
+    return D.bracket().then(function(B){
+      if(!B || !B.clock || !B.clock.r1 || !B.clock.r1.done) return false;
+      var PW = B.weeks, wk = PW.indexOf(+w) > -1 ? +w : PW[0], G = (wk === PW[0] ? B.R1 : wk === PW[1] ? B.SF : [B.FN, B.TP]).filter(function(g){ return g.a && g.b; });
+      if(!G.length) return false; if(wk !== +w) sc = {};
+      var live = G.some(function(g){ return sc[g.a] || sc[g.b]; });
+      $('slate').innerHTML = G.map(function(g){ return '<a class="bug" href="' + D.href(wk === +w ? 'scores' : 'bracket', wk === +w ? 'w=' + wk : '') + '">' + [g.a, g.b].map(function(id, i){ var o = i ? g.a : g.b, w2 = live && (sc[id] || 0) > (sc[o] || 0);
+        return '<div class="s' + (w2 ? ' w' : '') + '"><img src="' + helm(id) + '" alt=""><b title="' + esc(D.NAME[id]) + '">' + esc(D.SHORT[id] || id) + '<u class="mono">' + (B.seeds.indexOf(id) + 1) + ' SEED · ' + esc(D.weekName(wk).toUpperCase()) + '</u></b><i>' + (live ? D.pts(sc[id] || 0) : esc(D.recStr(B.rec[id]))) + '</i></div>'; }).join('') + '</a>'; }).join('');
+      hcSet('slate', $('slate').innerHTML); return true;
+    }).catch(function(){ return false; });
+  }
   function slate(){
     if(!LIVE) return;
     var ms = arr(LIVE.matchup), live = ms.some(function(m){ return arr(m.franchise).some(function(f){ return num(f.score) > 0; }); });
+    var scm = {}; arr(LIVE.franchise).concat([].concat.apply([], ms.map(function(m){ return arr(m.franchise); }))).forEach(function(f){ scm[f.id] = num(f.score); });
+    // playoff weeks (MFL lists franchises, no matchups) and the days after the Free-For-All once the bracket is set
+    var isFFA = ms.some(function(m){ return arr(m.franchise).some(function(f){ return f.id === 'AVG'; }); });
+    if(!ms.length || isFFA){ poSlate(num(LIVE.week), scm).then(function(ok){ if(!ok && isFFA) ffaSlate(ms); }); return; }
     // Free-For-All week: no head-to-head games (MFL pairs everyone with AVG), so show the four FFA teams with their head starts
-    if(ms.some(function(m){ return arr(m.franchise).some(function(f){ return f.id === 'AVG'; }); })){
+    function ffaSlate(ms){
       var sc = {}; ms.forEach(function(m){ arr(m.franchise).forEach(function(f){ sc[f.id] = num(f.score); }); });
       D.seeds().then(function(Z){ if(!Z) return; var F = Z.order.slice(6, 10).map(function(id, i){ var hs = [100, 50, 0, 0][i]; return { id:id, hs:hs, t:(sc[id] || 0) + hs }; }), L = F.slice().sort(function(a, b){ return b.t - a.t; });
         $('slate').innerHTML = [[0, 1], [2, 3]].map(function(pr){ return '<a class="bug" href="' + D.href('scores', 'w=' + D.SEASON.ffaWeek) + '">' + pr.map(function(i){ var x = L[i];
           return '<div class="s' + (i < 2 ? ' w' : '') + '"><img src="' + helm(x.id) + '" alt=""><b title="' + esc(D.NAME[x.id]) + '">' + esc(D.SHORT[x.id] || x.id) + '<u class="mono">FREE-FOR-ALL \u00b7 ' + (x.hs ? '+' + x.hs + ' HEAD START' : 'NO HEAD START') + (i < 2 ? ' \u00b7 IN' : '') + '</u></b><i>' + D.pts(Math.round(x.t * 100) / 100) + '</i></div>'; }).join('') + '</a>'; }).join(''); hcSet('slate', $('slate').innerHTML); });
-      return;
     }
     $('slate').innerHTML = ms.map(function(m, k){
       var f = arr(m.franchise); if(f.length < 2) return '';
@@ -190,7 +204,9 @@
     var tiles = O.slice(0, 6).map(tile).join('') + (B.ffIn.length === 2 ? '' : '<span class="hpot q"><u>+2</u><b>Free-For-All</b><i class="mono">' + B.ffa.map(function(x){ return nm(x.id).toUpperCase(); }).join(' · ') + '</i></span>');
     if(B.ffIn.length === 2) tiles += B.ffIn.map(function(id, j){ return tile(id, 6 + j); }).join('');
     if(!B.champ && B.picks.filter(Boolean).length === 3 && B.R1.every(function(g){ return g.a && g.b; }) && !B.R1.every(function(g){ return g.win; })){
-      r1t = true; tiles = B.R1.map(function(g){ return '<span class="hpot c"><u>' + (B.seeds.indexOf(g.a) + 1) + '</u><img src="' + helm(g.a) + '" alt=""><b>' + nm(g.a) + '</b><i class="mono">VS ' + nm(g.b).toUpperCase() + ' (' + (B.seeds.indexOf(g.b) + 1) + ')</i></span>'; }).join('');
+      r1t = true; tiles = B.R1.map(function(g, i){ var sa = B.seeds.indexOf(g.a) + 1, sb = B.seeds.indexOf(g.b) + 1, live = g.sa != null && (g.sa || g.sb);
+        var side = function(id, s, sc, fl){ return '<span class="hpms' + (g.win === id ? ' w' : '') + '"><img' + (fl ? ' class="fl"' : '') + ' src="' + helm(id) + '" alt=""><b>' + nm(id) + '</b><i class="mono">' + (live ? D.pts(sc) : s + ' SEED · ' + D.recStr(B.rec[id])) + '</i></span>'; };
+        return '<span class="hpom"><u class="mono">' + (i < 3 ? sa + ' SEED’S PICK' : 'NOBODY PICKED') + '</u><span class="hpmr">' + side(g.a, sa, g.sa, false) + '<em class="mono">VS</em>' + side(g.b, sb, g.sb, true) + '</span></span>'; }).join('');
     }
     var el = $('hpo'); el.href = D.href('bracket');
     el.innerHTML = '<div class="hpok mono">' + k + '</div><h2>' + h + '</h2><p>' + p + '</p>' + (B.champ ? '' : '<div class="hpos' + (B.ffIn.length === 2 ? ' hpos8' : '') + (r1t ? ' hpos4' : '') + '">' + tiles + '</div>') + '<span class="hpob mono">SEE THE BRACKET →</span>';
