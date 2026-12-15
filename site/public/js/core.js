@@ -354,7 +354,10 @@
   D.week = function(w){
     WKR[w] = WKR[w] || D.api('weeklyResults', 'W=' + w).then(function(j){
       var out = [];
-      D.arr(j && j.weeklyResults && j.weeklyResults.matchup).forEach(function(m){
+      var wr = j && j.weeklyResults, M = D.arr(wr && wr.matchup);
+      // playoff weeks: MFL has no matchups, just a list of franchises
+      if(!M.length && wr && wr.franchise) M = D.arr(wr.franchise).map(function(f){ return { franchise:[f] }; });
+      M.forEach(function(m){
         var F = D.arr(m.franchise);
         F.forEach(function(f, i){
           var pl = D.arr((f.players && f.players.player) || f.player), bench = pl.reduce(function(a, p){ return p.status === 'starter' ? a : a + D.num(p.score); }, 0);
@@ -422,7 +425,12 @@
     var no = function(){ return null; };
     return Promise.all([D.api('schedule', 'W=' + w).catch(no), D.api('rosters').catch(no), D.api('projectedScores', 'W=' + w).catch(no), D.api('league').catch(no), D.records(), D.power(Math.max(1, w - 1)).catch(no), D.api('nflSchedule', 'W=' + w).catch(no), D.injReady.catch(no)]).then(function(r){
       var wk = D.arr(r[0] && r[0].schedule && r[0].schedule.weeklySchedule).filter(function(x){ return +x.week === +w; })[0] || D.arr(r[0] && r[0].schedule && r[0].schedule.weeklySchedule)[0];
-      var M = D.arr(wk && wk.matchup); if(!M.length) return [];
+      var M0 = D.arr(wk && wk.matchup);
+      // playoff weeks have no MFL schedule: the matchups come from the bracket (higher seed listed first)
+      if(!M0.length && D.SEASON.playoffs && D.SEASON.playoffs[w]) return D.playoffGames(w).then(function(P){ return P.length ? cont(P.map(function(p){ return { franchise:[{ id:p[0] }, { id:p[1], isHome:'1' }] }; })) : []; });
+      if(!M0.length) return [];
+      return cont(M0);
+      function cont(M){
       var PJ = {}; D.arr(r[2] && r[2].projectedScores && r[2].projectedScores.playerScore).forEach(function(x){ if(x.score !== '') PJ[x.id] = D.num(x.score); });
       var RO = {}, ids = []; D.arr(r[1] && r[1].rosters && r[1].rosters.franchise).forEach(function(f){ RO[f.id] = D.arr(f.player).map(function(p){ ids.push(p.id); return p.id; }); });
       var st = (r[3] && r[3].league && r[3].league.starters) || {}, slots = D.arr(st.position).filter(function(p){ return D.OURPOS[p.name]; }).map(function(p){ var a = String(p.limit || '1').split('-'); return { pos:p.name, min:+a[0] || 0, max:+(a[1] || a[0]) || 0 }; }), tot = D.num(st.count) || 9;
@@ -448,7 +456,13 @@
           return { a:a.id, h:h.id, pa:A.proj, ph:H.proj, ka:A.key, kh:H.key, ksa:A.keys, ksh:H.keys, ba:byes(a.id), bh:byes(h.id), ra:r[4].rec[a.id] || '', rh:r[4].rec[h.id] || '', pwa:PW[a.id], pwh:PW[h.id], div:!!(da && dh && da.k === dh.k), gap:Math.abs(A.proj - H.proj) };
         }).filter(Boolean).sort(function(x, y){ return (x.gap - y.gap); });
       });
+      }
     });
+  };
+  // the games in a playoff week, from the bracket: [[a, b], …] with the higher seed first
+  D.playoffGames = function(w){
+    var PW = Object.keys(D.SEASON.playoffs || {}).map(Number).sort(); if(PW.indexOf(+w) < 0) return Promise.resolve([]);
+    return D.bracket().then(function(B){ if(!B) return []; var G = +w === PW[0] ? B.R1 : +w === PW[1] ? B.SF : [B.FN, B.TP]; return G.filter(function(g){ return g && g.a && g.b; }).map(function(g){ return [g.a, g.b]; }); }).catch(function(){ return []; });
   };
 
   /* ---------- playoff odds (Standings page + trade check): Monte Carlo of Weeks (done+1)..13 under Dubcey rules ----------

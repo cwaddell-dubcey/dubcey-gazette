@@ -12,7 +12,10 @@
   function norm(j){
     var L = j && (j.liveScoring || j.weeklyResults);
     if(!L) return null;
-    return { week:String(L.week || ''), ms:arr(L.matchup).map(function(m){
+    var MS = arr(L.matchup);
+    // playoff weeks: MFL lists franchises with no matchups, so pair them from the bracket
+    if(!MS.length && L.franchise && S.pairs && S.pairs.length){ var by = {}; arr(L.franchise).forEach(function(f){ by[f.id] = f; }); MS = S.pairs.map(function(p){ return { franchise:[by[p[0]] || { id:p[0] }, by[p[1]] || { id:p[1] }] }; }); }
+    return { week:String(L.week || ''), ms:MS.map(function(m){
       return arr(m.franchise).map(function(f){
         var pl = arr((f.players && f.players.player) || f.player).map(function(p){ return { id:p.id, s:num(p.score), st:p.status === 'starter', sec:num(p.gameSecondsRemaining) }; });
         return { id:f.id, score:num(f.score), ytp:num(f.playersYetToPlay), cur:num(f.playersCurrentlyPlaying), sec:num(f.gameSecondsRemaining), pl:pl };
@@ -30,6 +33,10 @@
   // weeks MFL hasn't reached yet get the preview view; everything else is a scoreboard
   function route(){ S.pv = null; if(S.w > S.cur && S.w !== D.SEASON.ffaWeek) return preview(); return scores(); }
   function scores(){
+    var PO = D.SEASON.playoffs && D.SEASON.playoffs[S.w];
+    return (PO ? D.playoffGames(S.w) : Promise.resolve(null)).then(function(P){ S.pairs = P; return scores0(); });
+  }
+  function scores0(){
     var q = 'DETAILS=1' + (S.w && S.w !== S.cur ? '&W=' + S.w : '');
     return D.api('liveScoring', q).then(function(j){
       var d = norm(j); if(!d || !d.ms.length) throw 0;

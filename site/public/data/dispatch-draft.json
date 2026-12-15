@@ -1,217 +1,103 @@
 {
- "week": 13,
+ "week": 14,
  "data": {
   "dispatch": [
    {
-    "kick": "Week 13 · Crowned",
+    "kick": "Pick Day · Round 1",
     "id": "0002",
-    "head": "720 wins RumpleMinze, the No. 1 seed and the regular-season points title",
-    "dek": "720 beat Bloodfeast 624.25–481.5 and finished 10-3, tied with Trash for the best record. The tiebreaker is points, and 720 scored 8,996, the most in the league, 173.75 more than anyone else. That makes 720 the No. 1 seed. When the first round comes, 720 picks its opponent first. Shedeur Sanders ($2) scored 119.75 and Jahmyr Gibbs 110.25."
+    "head": "720 needs 47 seconds to pick BMB",
+    "dek": "The clock started and 720 was done before most people saw the text. The No. 1 seed took Breaking My Back, the 8 seed, who got in on the last day with 577.25 and a 50-point head start. 720 beat BMB 781.75–419 in Week 12. BMB still leads the all-time series 11-9, and Anthony Richardson just scored 143. MFL projects 720 by 70.7, the biggest spread of the round."
    },
    {
-    "kick": "Week 13 · Crowned",
+    "kick": "Pick Day · Round 1",
     "id": "0005",
-    "head": "Trash wins Soup City and the No. 2 seed",
-    "dek": "Trash needed a win to keep Wad of Hell from taking the division on points. It won by 342.5. Brock Purdy scored 162 and Christian McCaffrey 104.75. Four straight wins, 10-3, and the No. 2 seed, which picks its first-round opponent second. Dak Prescott started for 48.75 while Mason Rudolph scored 82.5 on the bench, so Trash enters the playoffs as Trash."
+    "head": "Trash picks the defending champions",
+    "dek": "Trash spent 65 minutes on the clock and then chose the Ligers, winners of two of the last three titles. The Ligers beat Trash 703.75–587.75 in Week 1 and knocked them out of the 2023 playoffs, 802.75–657.75, on the way to a title. Trash's case: 801 in Week 14 with a perfect lineup, five straight wins counting Week 14 and a 746.1 projection, the best of the week. The Ligers scored 812 in the Free-For-All week with Chuba Hubbard at 202.75."
    },
    {
-    "kick": "Week 13 · Crowned",
+    "kick": "Pick Day · Round 1",
     "id": "0012",
-    "head": "The Diamond Dogs win the Malört and the No. 3 seed",
-    "dek": "Winner take all, and the Diamond Dogs took it, 654–433.5. Ja'Marr Chase scored 154. Bo Nix scored 125. Last week this publication told the Diamond Dogs to start Sam Darnold. They started Nix instead, and Darnold scored 38.25 on the bench. 7-6, division champions, and the No. 3 seed. Resistance goes to the Free-For-All."
-   },
-   {
-    "kick": "Week 13 · Benched",
-    "id": "0003",
-    "head": "The Ligers bench Kirk Cousins. He scores 152.5",
-    "dek": "Jayden Daniels, a $36 quarterback, started and scored 2. Kirk Cousins scored 152.5 on the bench, the most of anyone on the Ligers roster. The Ligers lost to the Wet Bandits by 238, and the perfect lineup, 577, still loses by 87.5. They're in the playoffs anyway at 8-5. Last week's preview said one thing for the Ligers: Kirk Cousins."
-   },
-   {
-    "kick": "Week 13 · Five Straight",
-    "id": "0007",
-    "head": "The Scallywags score the week's high and take the +100 head start",
-    "dek": "Carnell Tate ($16) scored 190.25, Matthew Golden ($8) 127, Zach Charbonnet ($3) 116. The Scallywags scored 843.5, the high of the week, beat Wad of Hell by 155.75 and won their fifth straight. 7-6 and seventh, so they start the Free-For-All with 100 points. Tyler Allgeier scored 125.75 on the bench. The perfect lineup, 952.5, would have been the best score of the season by 1 point."
+    "head": "The Diamond Dogs pick the Scallywags, the hottest team in the league",
+    "dek": "The Diamond Dogs used 90 of their 240 minutes and took the 7 seed, a team that has won six straight. The last time these two met in the playoffs, Week 15 of 2024, the Scallywags won 621.5–619.75. The series is 2-2. The Diamond Dogs just scored 916.75, the most of anyone in Week 14. MFL has this as the closest game of the round, Diamond Dogs by 17.1."
    },
    {
     "kick": "Week 14 · Free-For-All",
-    "id": "0011",
-    "head": "Four teams, two spots, and a 100-point head start",
-    "dek": "The Scallywags (7-6) start with 100, BMB (6-7) with 50, Resistance (6-7) and Bloodfeast (3-10) with nothing. The top two totals take the last two playoff spots. MFL projects the Scallywags for 624.8, BMB 601.5, Resistance 575.3 and Bloodfeast 495.4. With the head starts, that's 724.8, 651.5, 575.3 and 495.4. BMB just put up a perfect 745.5 with Justin Jefferson scoring 214.25. Resistance needs to beat BMB by 76.2 more than projected. Bloodfeast needs a miracle and maybe a Thursday pickup."
+    "id": "0007",
+    "head": "The Scallywags and BMB take the last two playoff spots",
+    "dek": "The Scallywags scored 696.25, plus their 100-point head start, for 796.25. BMB scored 577.25, plus 50, for 627.25. Bloodfeast finished with 520.5 and Resistance with 416.5. BMB would have made it without its head start, by 56.75 over Bloodfeast. The Scallywags got in with room to spare, and with Justin Herbert on the bench, where he scored 171.5."
+   },
+   {
+    "kick": "Week 14 · Benched Again",
+    "id": "0012",
+    "head": "The Diamond Dogs score 916.75 and bench Sam Darnold for 158.5",
+    "dek": "Jaxon Smith-Njigba scored 228.25, Bryce Young 156.5 and Travis Kelce ($2) 100. Bo Nix started and scored 97.5. Sam Darnold scored 158.5 on the bench, one week after this publication said start Darnold and the Diamond Dogs started Nix. The perfect lineup was 1,038, more than any score this season. It's the best score of Week 14 anyway."
+   },
+   {
+    "kick": "Pick Day · Round 1",
+    "id": "0004",
+    "head": "Nobody picks the Wet Bandits or Wad of Hell. They play each other",
+    "dek": "The two teams left over become the 4 and 5 seeds and play in Week 15. Wad of Hell leads the series 8-5 and has won five straight, including 690.5–491.5 in Week 7, and beat the Wet Bandits 832–657.25 in the 2023 playoffs. The Wet Bandits scored 483.75 in Week 14, the lowest of any playoff team, with Patrick Mahomes scoring 81.75 on the bench. Wad of Hell benched Spencer Rattler, who scored 160.75. MFL projects Wad of Hell by 64.4."
    }
   ],
   "takes": {
-   "0001": "Lost to 720 by 142.75. Thursday morning Bloodfeast cut Mac Jones, last week's best player, for Kedon Slovis. Slovis scored 122.25, the best on the roster, so for once the Thursday move worked. Sean Tucker, also added Thursday for Mark Andrews, started and scored 0.00. Rico Dowdle scored -5.25. Harrison Wallace, started last week for 21.75, sat this week and scored 85.5. The perfect lineup, 572.25, loses by 52. 3-10, four straight losses, tenth, and into the Free-For-All with no head start. MFL projects 495.4.",
-   "0002": "Division champions, the No. 1 seed and the regular-season points title, 8,996. Shedeur Sanders ($2) scored 119.75, Jahmyr Gibbs 110.25, Christian Watson 102.25, CeeDee Lamb 99.25. Germie Bernard started for 3.25 while Xavier Worthy scored 41.25 on the bench, again. 38 from perfect, beat Bloodfeast by 142.75, three straight wins. 720 picks its first-round opponent first.",
-   "0003": "426.5, a 238-point loss, and the reason is on the bench: Kirk Cousins, 152.5. Jayden Daniels ($36) started and scored 2. Josh Allen scored 119.25 and Aaron Jones 77, and nothing else reached 60. Chuba Hubbard scored 56.25 after 215.5 last week. The perfect lineup, 577, still loses. 8-5, in the playoffs on record, and the Free-For-All winners and the division champions pick from here.",
-   "0004": "Four straight wins, 9-4, the best record of any non-division champion. Rome Odunze scored 146.75, Caleb Williams 117.5, Kenneth Walker III ($29) 85. Cooper Kupp, benched last week for 53.5, started this week and scored 9. Caleb Douglas (52.5) and Elic Ayomanor (43) sat. Dallas Goedert, the tight end they paid $51 in FAAB to bring back, was cut Wednesday for Greg Dulcich, a $1 claim. Dulcich started and scored 15. Beat the Ligers by 238.",
-   "0005": "Soup City champions and the No. 2 seed. 680.5, a 342.5-point win over Nuts, four straight. Brock Purdy scored 162, Christian McCaffrey 104.75, Ladd McConkey 84, RJ Harvey 70.25. Dak Prescott started for 48.75 while Mason Rudolph scored 82.5 on the bench. Wednesday they spent their last $300 of FAAB on Will Shipley, then cut him Sunday at 12:21 for Sam Roush, who scored 0.00 on the bench. 10-3.",
-   "0006": "338, the lowest score of the week, with a lineup that MFL calls perfect. MarShawn Lloyd started and didn't play. Simi Fehoko, picked up Thursday for Keon Coleman, started and scored 4.5. Baker Mayfield (103.5) was the only starter over 56. Nuts finish 2-11. Their last game of the season was the low score, the third time this year. Season over.",
-   "0007": "843.5, the high score of the week, a 155.75-point win over Wad of Hell and five straight. Carnell Tate scored 190.25, Matthew Golden 127, Zach Charbonnet 116, Bucky Irving 92.25. Rhamondre Stevenson started this time, as the preview suggested, and scored 64. Tyler Allgeier scored 125.75 on the bench. The perfect lineup, 952.5, would have beaten the season high by 1 point, the second straight week the Scallywags left a season high on the bench. 7-6, seventh, and the Free-For-All starts them at 100.",
-   "0008": "Lost to the Scallywags by 155.75. Wednesday Wad of Hell spent all $697 of its FAAB on Spencer Rattler and cut Deshaun Watson, who scored 100.5 on its bench last week. Rattler scored 71 on the bench. Jordan Love (136) and Cam Ward (139.75) both started and both delivered. Jalen Coker started, as last week's preview suggested, and scored 7.5. That one's on us. Nico Collins scored 11.25. 8-5 and in the playoffs, waiting to see who picks them.",
-   "0009": "Lost the division game by 220.5. Michael Penix Jr. started and scored 0.00. Kyren Williams ($18) scored 7.75. Keenan Allen scored 99.25 and DeVonta Smith 70. The perfect lineup, 444.75, still loses by 209.25. Three straight losses, 6-7, ninth, and into the Free-For-All with no head start. MFL projects 575.3, which is 76.2 behind BMB with BMB's head start.",
-   "0010": "358, a 387.5-point loss to BMB, and the season ends at 2-11 with the fewest points in the league, 6,194. Tyler Higbee came in Thursday for Reggie Virgil, which means Reggie Virgil is finally gone. Higbee scored 24.75. Ted Hurst, the last $159 of FAAB, scored 27.75 on the bench, along with Devaughn Vele (47.5). Alvin Kamara started for 4.5. And Tommy DeVito, the quarterback Prestige claimed in Week 11 and cut the next morning, scored 121.75 against them. Season over.",
-   "0011": "A perfect lineup, 745.5, and a 387.5-point win, the third-biggest margin of the season. Justin Jefferson scored 214.25. Tommy DeVito, picked up Thursday, scored 121.75. Saquon Barkley scored 106 and Tetairoa McMillan 101.5. The four-game losing streak is over. 6-7, eighth, and BMB starts the Free-For-All with 50. MFL projects 601.5.",
-   "0012": "Malört champions, 7-6, and the No. 3 seed. Ja'Marr Chase scored 154, Bo Nix 125, Bryce Young 109.75. This publication said start Sam Darnold. Darnold scored 38.25 on the bench, so thanks for ignoring us. D'Andre Swift (17.5) and Travis Kelce (16.5) started while Xavier Hutchinson scored 62.25 on the bench. Beat Resistance by 220.5. The Diamond Dogs pick their first-round opponent third."
+   "0001": "520.5 and third in the Free-For-All, 106.75 behind BMB. Bloodfeast made seven moves this week. Thursday it added Pat Bryant for Josh Cameron. Saturday it added Josh Cameron back. Andy Dalton, a Saturday pickup, scored 102.5, the best on the roster. Treylon Burks started and scored 0. Even the perfect lineup, 562.5, falls 64.75 short. The season is over at 3-10, and Bloodfeast goes to the Rookie Lottery with the 20 extra balls for missing the playoffs.",
+   "0002": "600.5 in a week that didn't count, and a 47-second pick. Jameson Williams scored 150.5 and Shedeur Sanders ($2) 90.25. Malachi Fields and Xavier Worthy started and both scored 0, while Jordan Mason scored 45.5 on the bench. Next: BMB, the 8 seed. 720 is projected 657.3, BMB 586.6.",
+   "0003": "812, the second-best score of the week. Chuba Hubbard scored 202.75 and Josh Allen 183.5. This week the Ligers started Kirk Cousins, who scored 36, and benched Jayden Daniels, who scored 77.25. Last week it was the other way around. The defending champions were the 2 seed's pick. MFL projects Trash by 47.6.",
+   "0004": "483.75, the lowest score of any playoff team. Fernando Mendoza started at quarterback for 62.25 while Patrick Mahomes scored 81.75 on the bench. Caleb Douglas ($1) scored 50.5 on the bench and Mike Evans started for 13.5. Nobody picked the Wet Bandits, so they're the 4 seed and play Wad of Hell. MFL projects Wad of Hell by 64.4.",
+   "0005": "801, and that was the perfect lineup. Chris Olave scored 134.5, James Cook 113.75, Brock Purdy 108.25 and Tre Tucker ($4) 90.25. Five straight wins, counting Week 14. The No. 2 seed then picked the Ligers, the two-time champions, after 65 minutes on the clock. Trash has the best projection of the week, 746.1.",
+   "0006": "533. Baker Mayfield scored 156.5. D.J. Moore scored 84.5 on the bench and Romeo Doubs 40.5, while Cam Skattebo started for 27.75. The season ended at 2-11 last week. Nuts go to the Rookie Lottery with 40 balls before trades.",
+   "0007": "696.25, plus 100, for 796.25 and the Free-For-All. Matthew Golden scored 120.5, Carnell Tate 109 and Jared Goff 138.5. Justin Herbert scored 171.5 on the bench while C.J. Stroud started for 79. Six straight wins, and the Diamond Dogs picked the Scallywags anyway. The Scallywags beat them by 1.75 in the 2024 playoffs. MFL projects the Diamond Dogs by 17.1.",
+   "0008": "737.75. Jordan Love scored 155.5 and Drake London 119.5. Spencer Rattler scored 160.75 on the bench, more than anyone who started, while Cam Ward started for 120.5. Nobody picked Wad of Hell, so it's the 5 seed against the Wet Bandits, a team it has beaten five straight times. MFL projects Wad of Hell by 64.4.",
+   "0009": "416.5, last in the Free-For-All and 165.25 short of the perfect lineup, the biggest gap of the week. Four bench players scored more than 53: Kalif Raymond 66.25, Ja'Kobi Lane 60, Cyrus Allen 53.5 and Justice Hill 53.25. DeVonta Smith ($27) started and scored 0. Jacoby Brissett ($2) scored 122.75. The season ends at 6-7.",
+   "0010": "327, the lowest score of the week. Ted Hurst scored 106.25 on the bench, more than any Prestige starter, while Joe Milton started at quarterback for 13.25. Alvin Kamara scored 3.75 and Josh Downs 12.75. The perfect lineup was 466. The season ended at 2-11, and Prestige goes to the Rookie Lottery with 40 balls before trades.",
+   "0011": "577.25, plus 50, for 627.25 and a playoff spot. Anthony Richardson scored 143. Saquon Barkley ($45) started for 27.5 and Tommy DeVito for 22.25, while Jonathon Brooks scored 68 and Bhayshul Tuten 64.5 on the bench. The reward is the No. 1 seed, which picked BMB in 47 seconds. BMB leads that series 11-9 but lost 781.75–419 in Week 12.",
+   "0012": "916.75, the high score of the week. Jaxon Smith-Njigba scored 228.25 and Travis Kelce ($2) 100. Sam Darnold scored 158.5 on the bench and Bo Nix started for 97.5. The perfect lineup was 1,038. The Diamond Dogs picked the Scallywags, who have won six straight, after 90 minutes."
   },
   "awards": {
    "Team of the Week": {
-    "id": "0007",
-    "text": "843.5, the week's high, a fifth straight win and the +100 Free-For-All head start."
+    "id": "0012",
+    "text": "916.75, the most in Week 14, with Jaxon Smith-Njigba at 228.25."
+   },
+   "Perfect Lineup": {
+    "id": "0005",
+    "text": "801 points, and not one of them on the bench."
    },
    "Biggest Bust": {
-    "id": "0003",
-    "text": "Kirk Cousins scored 152.5 on the bench while Jayden Daniels started for 2. Lost by 238."
+    "id": "0009",
+    "text": "416.5 with a season on the line, and 165.25 left on the bench."
    },
-   "Luckiest Win": {
+   "Fastest Pick": {
     "id": "0002",
-    "text": "624.25, the lowest winning score of the week, and it still clinched the division and the No. 1 seed."
-   },
-   "Regular-Season Points Title": {
-    "id": "0002",
-    "text": "8,996 points in 13 weeks, the most in the league, 173.75 ahead of Wad of Hell."
+    "text": "47 seconds on the clock to take BMB."
    }
   }
  },
  "threads": [
-  "Final regular season: E720 10-3 (PF 8,996, points title), FBT 10-3 (8,783.75), Wet Bandits 9-4 (8,686.25), Wad 8-5 (8,822.25), Ligers 8-5 (8,399.75), DD 7-6 (8,311.5), Scally 7-6 (8,122), BMB 6-7 (7,806.75), Viva 6-7 (7,479), Bloodfeast 3-10 (6,440), Nuts 2-11 (6,568.75), Prestige 2-11 (6,194).",
-  "Division champs: RumpleMinze E720, Soup City FBT, Malört DD. Seeds 1-3 in pick order: E720 (beats FBT on points), FBT, DD. Best records: Wet Bandits, Wad, Ligers.",
-  "Week 14 Free-For-All: Scally 7th (+100), BMB 8th (+50), Viva 9th, Bloodfeast 10th. MFL Wk 14 projections: Scally 624.8, BMB 601.5, Viva 575.3, Bloodfeast 495.4 (with head starts 724.8 / 651.5 / 575.3 / 495.4). Nuts and Prestige season over.",
-  "Week 14 projections, rest: E720 692, Wad 678.6, FBT 675.7, WB 668.2, Ligers 646.1, DD 639.3, Nuts 505.3, Prestige 476.5.",
-  "Wk 13 high: Scally 843.5. Low: Nuts 338 (perfect lineup; Lloyd DNP), Nuts' 3rd low of the season. Final low-score count: Bloodfeast 4, BMB 3, Nuts 3, Prestige, WB, Viva 1. Biggest margin: BMB +387.5 (3rd of season). Closest: E720 over Bloodfeast by 142.75.",
-  "Season high single week stays FBT 951.5 (Wk 10). Scally perfect lineups: 970.5 (Wk 12) and 952.5 (Wk 13) both above it.",
-  "Benched: Cousins 152.5 (Ligers lost by 238, Daniels 2), Allgeier 125.75 (Scally), Wallace 85.5 (Bloodfeast), Rudolph 82.5 (FBT), Rattler 71 (Wad, $697 FAAB).",
-  "Moves: Wad $697 Rattler (cut Watson). FBT $300 Shipley Wed, cut Sun for Roush. Prestige $159 Ted Hurst; Higbee for Reggie Virgil. WB $1 Dulcich, cut Goedert. Bloodfeast Thu: Slovis (cut Mac Jones), Sean Tucker (cut Andrews), Chimere Dike (cut Myles Price). BMB: DeVito Thu (cut Brissett), Singletary Sat, Keon Coleman Sat. Viva: Brissett Thu (cut Rodgers). Nuts: Fehoko Thu (cut Keon Coleman). Ligers: J.K. Dobbins Sun. Scally: Jordan Watkins Sat.",
-  "Preview scorecard Wk 13: DD started Nix over our Darnold pick (Nix 125, right call by them). Wad started Coker per us (7.5, wrong). Scally started Stevenson per us (64). Ligers did not start Cousins (152.5 on bench)."
+  "Pick Day (Tue Dec 15): clock started early by the Commish. E720 (1) picked BMB (8) in 47 sec; FBT (2) picked Ligers (6) after 65 min at 9:03 AM; DD (3) picked Scally (7) after 90 min at 10:33 AM. Unpicked: Wet Bandits and Wad of Hell play as seeds 4 and 5.",
+  "Week 15 Round 1: E720 vs BMB, FBT vs Ligers, DD vs Scally, WB vs Wad. Site projections: E720 657.3 / BMB 586.6; FBT 746.1 / Ligers 698.5; DD 695.6 / Scally 678.5; WB 661.1 / Wad 725.5.",
+  "Series: BMB leads E720 11-9 (E720 won Wk 12 2026, 781.75-419). Ligers lead FBT 14-10 (Ligers won Wk 1 2026 and the 2023 Wk 15 playoff game, 802.75-657.75; FBT won the 2017 Wk 16 playoff game). DD-Scally 2-2 (Scally won 2024 Wk 15 playoff 621.5-619.75; DD won Wk 2 2026). Wad leads WB 8-5, five straight (Wad won Wk 7 2026 and 2023 Wk 15 playoff 832-657.25; WB won 2019 Wk 16 playoff).",
+  "Week 14 Free-For-All: Scally 696.25+100=796.25, BMB 577.25+50=627.25, Bloodfeast 520.5, Viva 416.5. Seasons over: Viva, Bloodfeast, Nuts, Prestige (each gets +20 lottery balls).",
+  "Week 14 scores: DD 916.75 (high; perfect 1,038), Ligers 812, FBT 801 (perfect), Wad 737.75, Scally 696.25, E720 600.5, BMB 577.25, Nuts 533, Bloodfeast 520.5, WB 483.75, Viva 416.5, Prestige 327 (low; no fine after Week 13).",
+  "Bench of the week: Herbert 171.5 (Scally), Rattler 160.75 (Wad), Darnold 158.5 (DD, second straight week of DD picking Nix over Darnold wrong), Ted Hurst 106.25 (Prestige), Mahomes 81.75 (WB), Daniels 77.25 (Ligers, who started Cousins for 36 after benching him for 152.5 in Wk 13).",
+  "Bloodfeast QB carousel: added Malik Willis Thu, dropped him Sat for Andy Dalton (102.5 in Wk 14). Josh Cameron dropped Thu, re-added Sat."
  ],
  "previews": {
-  "9": {
-   "0004-0002": {
-    "head": "Game of the Week: the new leader hosts the week's high scorer",
-    "text": "720 (6-2) just beat Trash by 288 with a perfect lineup and leads the league with 5,469 points. The Wet Bandits (5-3) just scored 793, the best of the week. MFL has 720 by 15.8, the closest spread of the week. The Wet Bandits lead the series 10-6, but 720 has won the last two, 822.25–510.75 last year and 817.75–683.25 in Week 3. Gibbs, Pollard and Geno Smith against Tee Higgins, Patrick Mahomes and Michael Wilson. The Wet Bandits' tiebreaker: start Emmett Johnson this time."
+  "15": {
+   "0002-0011": {
+    "head": "Round 1: the pick that took 47 seconds",
+    "text": "720 (10-3, the points title) chose BMB (6-7) almost the moment the clock started. 720 won the Week 12 meeting 781.75–419, but BMB leads the all-time series 11-9. MFL projects 720 657.3, BMB 586.6. Shedeur Sanders, Jahmyr Gibbs and Tony Pollard against Anthony Richardson, Bhayshul Tuten and Saquon Barkley. BMB's path: Richardson again, and start the backs who scored on the bench last week."
    },
-   "0001-0003": {
-    "head": "Bloodfeast faces its own quarterback",
-    "text": "Bloodfeast (2-6) sold Jayden Daniels and Stefon Diggs to the Ligers (6-2) on Wednesday. Now it plays them. MFL has the Ligers by 205.5, the biggest spread of the week. Bloodfeast leads the series 19-15, but the Ligers won the last two, 773–491.25 last year and 608–442.5 in Week 3. The Ligers' biggest threat is their own lineup decisions: Josh Allen, Daniels or Kirk Cousins, who scored 148.25 on the bench last week. Bloodfeast has Daniel Jones."
+   "0005-0003": {
+    "head": "Round 1: Trash picks the champs",
+    "text": "The 2 seed (10-3) chose the defending champion Ligers (8-5). The Ligers lead the series 14-10, won Week 1 by 116 and ended Trash's 2023 season in this same round. Trash comes in with five straight wins and a perfect 801. MFL projects Trash 746.1, Ligers 698.5. Purdy, McCaffrey and Cook against Josh Allen, Chuba Hubbard and Jonathan Taylor. The Ligers' tiebreaker: start the right quarterback."
    },
-   "0012-0011": {
-    "head": "The hottest team in the league against the most frustrating one",
-    "text": "BMB (5-3) has won five straight. The Diamond Dogs (4-4) have won two straight while benching 479.25 points over those two weeks. MFL has BMB by 44.4. BMB leads the series 14-12, but the Diamond Dogs won Week 3 679–413. Bhayshul Tuten, Drake Maye and Demario Douglas against Ja'Marr Chase, Harold Fannin and Jaxon Smith-Njigba. If the Diamond Dogs ever start Bo Nix, this could get ugly."
+   "0012-0007": {
+    "head": "Round 1: the closest game on the board",
+    "text": "The Diamond Dogs (7-6) picked the Scallywags (7-6), winners of six straight. The series is 2-2, and the only playoff meeting went to the Scallywags by 1.75 in 2024. MFL has the Diamond Dogs by 17.1, 695.6 to 678.5. Bo Nix, Breece Hall and Jacory Croskey-Merritt against C.J. Stroud, Bucky Irving and Ollie Gordon II. Both teams benched 150-point quarterbacks last week."
    },
-   "0005-0007": {
-    "head": "Trash needs a bounce-back, and the Scallywags are right there",
-    "text": "Trash (6-2) lost by 288 with a perfect lineup. The Scallywags (2-6) benched Tyler Allgeier's 181.5. MFL has Trash by 153.3. The series is 2-2, and Trash won Week 3 786.5–610.25. Dak Prescott, James Cook and Josh Jacobs should be enough, as long as Tre Tucker remembers how to score. For the Scallywags: start Allgeier."
-   },
-   "0009-0010": {
-    "head": "Prestige is favored. Really.",
-    "text": "Prestige (1-7) just won its first game. Resistance (5-3) just got 240.5 from Joe Burrow. MFL has Prestige by 81.7 anyway. Resistance leads the series 17-15 and won Week 3 637.75–507, but Prestige took last year's game 569–461. Braelon Allen and Kyler Murray against Burrow, Jaylen Warren and Mike Gesicki. If Prestige wins two straight, it's no longer a fluke. It's a trend."
-   },
-   "0006-0008": {
-    "head": "Nuts try to stop the bleeding",
-    "text": "Nuts (1-7) have lost seven straight, scored 327 and traded away Tony Pollard. Wad of Hell (5-3) benched Cam Ward's 138.5 last week. MFL has Wad by 123.8. Nuts lead the series 15-12, but Wad has won the last four, including 785.75–577.5 in Week 3. Jordan Love, Trey McBride and Bijan Robinson against Trevor Lawrence, Ashton Jeanty and Jaylen Waddle. Nuts: start D.J. Moore."
-   }
-  },
-  "10": {
-   "0003-0002": {
-    "head": "Game of the Week: the leader hosts the team that fell out of first",
-    "text": "720 (7-2) just scored 800.75, the best of the week, and sits alone in first. The Ligers (6-3) have lost two straight, the second to the team that sold them their quarterback. MFL has 720 by 52.1. The Ligers lead the series 20-9 and won both meetings last year, 877.25–630.5 and 670.5–511.75. CeeDee Lamb, Christian Watson and a $2 Shedeur Sanders against Josh Allen, Jayden Daniels and Brock Bowers. The Ligers' biggest opponent remains the Ligers' lineup."
-   },
-   "0005-0008": {
-    "head": "Two 6-3 teams, one going the wrong way",
-    "text": "Trash (6-3) has lost two straight and started a player who didn't play. Wad of Hell (6-3) just won by 389.75. MFL has Trash by 96.5 anyway. Wad leads the series 16-13. Last year they split three games: Wad 551.75–423.25, Trash 889.5–525.5, Wad 782.25–689. Brock Purdy, Dak Prescott and James Cook against Jordan Love, Bijan Robinson and Javonte Williams. Trash: check the injury report this time."
-   },
-   "0011-0009": {
-    "head": "The closest spread of the week",
-    "text": "BMB (5-4) just saw its five-game streak end. Resistance (5-4) just lost to Prestige by benching a $1 running back's 72.75. MFL has BMB by 9.1. Resistance leads the series 18-13 and won both meetings last year, 626.5–512 and 682–653.5. Drake Maye and Luther Burden against Joe Burrow and Justice Hill, assuming Resistance has learned where Hill goes. BMB: Demario Douglas scored 76.5 on your bench. Start him."
-   },
-   "0001-0004": {
-    "head": "Bloodfeast tries for two straight",
-    "text": "Bloodfeast (3-6) just beat the Ligers with a $36 waiver quarterback. The Wet Bandits (5-4) just lost to 720 with Emmett Johnson on the bench again. MFL has the Wet Bandits by 20.9. Bloodfeast leads the series 11-4 and won 755–576 in 2024 and both meetings last year, the second 624.5–610. Puka Nacua against Kenneth Walker III and Patrick Mahomes. Wet Bandits: we've stopped asking about Emmett Johnson."
-   },
-   "0012-0010": {
-    "head": "Prestige goes for three",
-    "text": "Prestige (2-7) has won two straight. The Diamond Dogs (5-4) have won three straight and finally started Bo Nix. MFL has the Diamond Dogs by 51.6. Prestige leads the series 16-14 and won both meetings last year, 850.5–635.25 and 727.25–709.75. Ja'Marr Chase and Bo Nix against Michael Penix Jr. and Matthew Stafford. If the Diamond Dogs bench 145 points again, this one gets interesting."
-   },
-   "0007-0006": {
-    "head": "Nuts host the one team that might let them win",
-    "text": "Nuts (1-8) have lost eight straight and just scored 277.75. The Scallywags (3-6) just got 221 from C.J. Stroud. MFL has the Scallywags by 92.7. The Scallywags lead the series 2-1, but Nuts won last year's second meeting 513.25–419.25, which is the most encouraging thing anyone can say about Nuts right now. Trevor Lawrence and Ashton Jeanty against Stroud, Matthew Golden and Bucky Irving. Nuts: maybe not Emanuel Wilson."
-   }
-  },
-  "11": {
-   "0008-0001": {
-    "head": "Wad of Hell visits the week's lowest scorer",
-    "text": "Bloodfeast (3-7) just scored 408.25 and paid the penalty pool. Wad of Hell (6-4) just lost by 339.75 with 148.75 points on the bench. MFL has Wad by 138. Bloodfeast leads the series 17-7 and won the last meeting 784.75–473.75 last year, after Wad won the first 462–337.75. Bijan Robinson, Drake London and Nico Collins against Isaiah Likely, J.J. McCarthy and whoever Bloodfeast picks up Sunday at 12:41. Wad: Cam Ward goes in the lineup."
-   },
-   "0010-0002": {
-    "head": "720 gets the softest landing in the league",
-    "text": "720 (7-3) just lost first place outright to the Ligers. Prestige (2-8) just benched a win. MFL has 720 by 190.1. 720 leads the series 10-9 and has won the last three, including 804–663.75 last year. Jahmyr Gibbs and CeeDee Lamb against George Pickens and Omarion Hampton. Prestige: start Kamara, Downs and Tyson, then see what happens."
-   },
-   "0006-0003": {
-    "head": "The biggest spread of the week",
-    "text": "Nuts (1-9) have lost nine straight and just spent $721 on a 7.5-point quarterback. The Ligers (7-3) just scored 802.5. MFL has the Ligers by 232.7. The Ligers lead the series 12-10, but Nuts won last year's meeting 698.25–636.25, which Nuts fans are allowed to bring up. Josh Allen, Jayden Daniels and Chuba Hubbard against Trevor Lawrence and Cam Skattebo. The Ligers' only threat is their own bench, which scored 77 more than their lineup needed last week."
-   },
-   "0009-0004": {
-    "head": "The Wet Bandits have found their running back",
-    "text": "The Wet Bandits (6-4) just started Emmett Johnson and got 153. Resistance (6-4) just won with the lowest winning score of the week. MFL has the Wet Bandits by 69.6. The Wet Bandits lead the series 9-2 and have won the last three, the most recent 474–450.75 last year. Mahomes and Johnson against Joe Burrow and Derrick Henry. Resistance: Mike Gesicki is not a starter."
-   },
-   "0012-0005": {
-    "head": "Game of the Week: the season high against the hottest team",
-    "text": "Trash (7-3) just scored 951.5, the most by anyone this season. The Diamond Dogs (6-4) have won four straight and just played a perfect lineup. MFL has Trash by 8.5, the closest spread of the week. Trash leads the series 10-9, but the Diamond Dogs won last year's meeting 706.75–680.5. McCaffrey, Purdy and Prescott against Ja'Marr Chase and Jaxon Smith-Njigba. Trash: Cooper Kupp over Tre Tucker. It's not complicated."
-   },
-   "0007-0011": {
-    "head": "The Scallywags are favored. Read that again.",
-    "text": "The Scallywags (4-6) have won two straight. BMB (5-5) has lost two straight, the last one with a winning lineup on its bench. MFL has the Scallywags by 12.7. BMB has won both meetings, 742.25–637 in 2024 and 757.25–500.5 last year. Goff, Stroud and Deebo Samuel against Parker Washington and Drake Maye, or Kyle McCord, if BMB learned anything."
-   }
-  },
-  "12": {
-   "0012-0008": {
-    "head": "Game of the Week: a division leader at a wild card, and the closest spread",
-    "text": "The Diamond Dogs (6-5) lead their division on points and just had a four-game streak snapped. Wad of Hell (7-4) finally started Cam Ward and won by 381. MFL has Wad by 23.5, the closest spread of the week. The Diamond Dogs lead the series 13-6 and won last year's meeting 833–526.25. Ja'Marr Chase, Travis Kelce and Bryce Young against Cam Ward, Nico Collins and Javonte Williams. The Diamond Dogs: Jacory Croskey-Merritt over Courtland Sutton."
-   },
-   "0003-0009": {
-    "head": "A rematch of the 2023 title game, with sixth place on the line",
-    "text": "The Ligers (7-4) hold the last playoff spot. Resistance (6-5) is one game behind, in seventh. Win and Resistance pulls even. MFL has the Ligers by 14.4. The Ligers lead the series 16-8 and have won the last three, including 722.5–624.5 in the 2023 championship. Josh Allen, Jayden Daniels and Chuba Hubbard against Joe Burrow, Derrick Henry and Mike Gesicki. Both teams just lost games their perfect lineups also lose."
-   },
-   "0005-0010": {
-    "head": "Trash heads to Prestige with first place at stake",
-    "text": "Trash (8-3) is tied with 720 for first and trails by 69.5 points. Prestige (2-9) just paid $524 for 38.75 points. MFL has Trash by 186.9. Prestige leads the series 13-9 and won two of the last three, by 2.25 in 2023 and 25 in 2024, but Trash took last year's 800.25–637.25. Dak Prescott, Brock Purdy and James Cook against George Pickens and Omarion Hampton. Prestige: Alvin Kamara and Josh Downs."
-   },
-   "0011-0002": {
-    "head": "BMB needs a win, and it's the biggest spread of the week",
-    "text": "BMB (5-6) has lost three straight, the last one with a perfect lineup. 720 (8-3) is tied for first and leads the league in points. MFL has 720 by 209.7. BMB leads the series 11-8, but 720 has won the last three, including 734–586.25 last year. CeeDee Lamb, Jahmyr Gibbs and Geno Smith against Tetairoa McMillan, Parker Washington and Saquon Barkley. 720: Xavier Worthy is a starter."
-   },
-   "0006-0004": {
-    "head": "Nuts try to start a streak of the good kind",
-    "text": "Nuts (2-9) just won for the first time since Week 1, as 232.7-point underdogs. The Wet Bandits (7-4) just won by 265.5 with 127.75 points of Fernando Mendoza on the bench. MFL has the Wet Bandits by 157.2. Nuts lead the series 7-4, but the Wet Bandits won last year 376.25–362.5. Ashton Jeanty and Baker Mayfield against Mahomes, Jonah Coleman and Emmett Johnson. Wet Bandits: the quarterback decision is Mendoza."
-   },
-   "0001-0007": {
-    "head": "The season's lowest score visits the league's longest winning streak",
-    "text": "Bloodfeast (3-8) just scored 261.75, the lowest of the season, and holds the last Free-For-All spot. The Scallywags (5-6) have won three straight and sit one spot ahead. MFL has the Scallywags by 102.6. Bloodfeast leads the series 2-1, but the Scallywags won last year 679.25–494.75. Jared Goff, Bucky Irving and Carnell Tate against J.J. McCarthy and whoever Bloodfeast adds Sunday morning. Bloodfeast: if you pick someone up, start him."
-   }
-  },
-  "13": {
-   "0012-0009": {
-    "head": "Game of the Week: the winner takes the division",
-    "text": "The Diamond Dogs and Resistance are both 6-6. The winner wins the division and the last playoff spot. The loser goes to the Free-For-All. MFL has the Diamond Dogs by 72. The Diamond Dogs lead the series 19-16, but Resistance won Week 4 686.25–495.25. D'Andre Swift, Jaxon Smith-Njigba and Bryce Young against DeVonta Smith, Joe Burrow and T.J. Hockenson. The Diamond Dogs: Sam Darnold. Resistance: Justice Hill."
-   },
-   "0005-0006": {
-    "head": "Trash can clinch the division, and Nuts can ruin Bloodfeast's week",
-    "text": "Trash (9-3) clinches the division with a win. Lose, and Wad of Hell can take it on points. Nuts (2-10) need a win and a Bloodfeast loss to take the last Free-For-All spot. MFL has Trash by 96.5. Trash leads the series 22-14 and won Week 4 605.5–573.75. Dak Prescott, James Cook and Christian McCaffrey against Zay Flowers, Baker Mayfield and Trevor Lawrence. Trash: the $350 receiver is optional."
-   },
-   "0007-0008": {
-    "head": "Wad needs a win and some help. The Scallywags need a bench",
-    "text": "Wad of Hell (8-4) is in the playoffs. Beat the Scallywags and see Trash lose, and Wad of Hell wins the division on points. The Scallywags (6-6) have won four straight and are headed for the Free-For-All, where seventh place gets a 100-point head start. MFL has Wad by 71.3. Wad leads the series 5-1 and won Week 4 717–679.25. Both teams just left more than 240 on the bench. Wad: Jalen Coker. Scallywags: Rhamondre Stevenson."
-   },
-   "0003-0004": {
-    "head": "Two playoff teams play for seeding",
-    "text": "The Ligers and the Wet Bandits are both 8-4 and both in. If 720 loses, the winner here could even catch 720 for the division on points, but they'd need a big week to make up 350. MFL has the Ligers by 46.3. The Wet Bandits lead the series 13-10 and won Week 4 879.5–754, but the Ligers won both meetings last year. Chuba Hubbard and Jonathan Taylor against Caleb Williams and Rome Odunze. Ligers: Kirk Cousins. Wet Bandits: Fernando Mendoza."
-   },
-   "0001-0002": {
-    "head": "720 can clinch, and Bloodfeast has to hang on",
-    "text": "720 (9-3) wins the division with a win. Bloodfeast (3-9) holds the last Free-For-All spot, but a loss opens the door for Nuts or Prestige. MFL has 720 by 201.1. Bloodfeast leads the series 26-16, but 720 won Week 4 637–432.25. Jahmyr Gibbs and CeeDee Lamb against Mac Jones and Emeka Egbuka. It's also the last week of low-score fines, and Bloodfeast has paid four."
-   },
-   "0011-0010": {
-    "head": "Prestige is favored, and both teams have paid the pool",
-    "text": "BMB (5-7) is in the Free-For-All and playing for a head start. Prestige (2-10) needs a win, a Bloodfeast loss and 122.5 more points than Bloodfeast to get in. MFL has Prestige by 58.9. BMB leads the series 20-19 and won Week 4 758.25–450.75. Anthony Richardson and Justin Jefferson against Joe Milton and George Pickens. It's the last week of low-score fines, and BMB just paid its third."
+   "0004-0008": {
+    "head": "Round 1: the two nobody picked",
+    "text": "The Wet Bandits (9-4) and Wad of Hell (8-5) play as the 4 and 5 seeds, and the winner keeps that seed in the semifinals. Wad of Hell leads the series 8-5, won Week 7 by 199 and won the 2023 playoff meeting 832–657.25. MFL projects Wad of Hell by 64.4, 725.5 to 661.1. Patrick Mahomes and Kenneth Walker III against Jordan Love, Bijan Robinson and Blake Corum."
    }
   }
  }

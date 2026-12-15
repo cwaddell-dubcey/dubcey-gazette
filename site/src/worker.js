@@ -159,7 +159,8 @@ async function pkWeek(env, ctx, w) { // one finished week: {id: {s, bench, res}}
     j = JSON.parse(t); ctx.waitUntil(caches.default.put(key, new Response(t, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=900' } })));
   }
   const o = {};
-  arr(j && j.weeklyResults && j.weeklyResults.matchup).forEach(m => arr(m.franchise).forEach(f => {
+  const wr = j && j.weeklyResults, M = arr(wr && wr.matchup).length ? arr(wr.matchup) : arr(wr && wr.franchise).map(f => ({ franchise: [f] }));
+  M.forEach(m => arr(m.franchise).forEach(f => {
     const pl = arr((f.players && f.players.player) || f.player), bench = pl.reduce((a, p) => p.status === 'starter' ? a : a + (+p.score || 0), 0);
     o[f.id] = { s: +f.score || 0, bench, res: f.result || '' };
   }));
