@@ -331,13 +331,18 @@
       var seeds = K && K.field && K.field.length === 8 ? K.field.slice() : O.slice(0, 6).concat(ffIn.length === 2 ? ffIn : []);
       if(K && K.field && K.field.length === 8){ ffIn = K.field.slice(6); ffDone = true; }
       var seedOf = function(id){ return seeds.indexOf(id) + 1; };
-      function game(a, b, w){ var g = { a:a, b:b, w:w, win:'' }; if(a && b && done >= w){ var x = res[w][a], y = res[w][b]; if(x && y && (x.s || y.s)){ g.sa = x.s; g.sb = y.s; g.win = x.s > y.s || (x.s === y.s && x.bench >= y.bench) ? a : b; } } else if(a && b && res[w][a] && res[w][b]){ g.sa = res[w][a].s; g.sb = res[w][b].s; g.live = g.sa > 0 || g.sb > 0; } return g; }
+      function game(a, b, w){ var g = { a:a, b:b, w:w, win:'' }, x = a && res[w][a], y = b && res[w][b]; if(!x || !y || !(x.s || y.s)) return g;
+        g.sa = x.s; g.sb = y.s; g.ya = x.ytp || 0; g.yb = y.ytp || 0; g.ca = x.cur || 0; g.cb = y.cur || 0;
+        // a game is final once every starter on both sides is done, or the NFL week is over
+        if(done >= w || (x.sec === 0 && y.sec === 0 && x.s && y.s)) g.win = x.s > y.s || (x.s === y.s && x.bench >= y.bench) ? a : b; else g.live = true;
+        return g; }
       // round 1: seeds 1–3 pick in order from the other five; the two left over play each other (seeds 4–5)
       var r1p = K && K.r1 ? seeds.slice(0, 3).map(function(c){ return K.r1.picks[c] || ''; }) : (P.r1 || []).slice(0, 3), pool = seeds.length === 8 ? seeds.slice(3) : [], left = pool.filter(function(id){ return r1p.indexOf(id) < 0; });
       if(K && K.r1) left = K.r1.avail.slice();
       var R1 = [0, 1, 2].map(function(i){ return game(seeds[i], r1p[i] || '', PW[0]); });
       var un = r1p.filter(Boolean).length === 3 ? left.slice().sort(function(a, b){ return seedOf(a) - seedOf(b); }) : [];
       R1.push(game(un[0] || '', un[1] || '', PW[0])); R1[3].unpicked = true;
+      if(K && K.sf && K.sf.r1win) R1.forEach(function(g, i){ var v = K.sf.r1win[i]; if(v && (v === g.a || v === g.b)){ g.win = v; g.live = false; } });
       // semis: highest seed left picks; ranking 1,2,3, then the unpicked pair (4,5), then the rest by original seed
       var rankOf = function(id){ var i = seeds.indexOf(id); if(i < 3) return i; if(un.indexOf(id) > -1) return 3 + un.indexOf(id); return 10 + i; };
       var w1 = R1.map(function(g){ return g.win; }), SF = [game('', '', PW[1]), game('', '', PW[1])], top = '';
@@ -352,6 +357,26 @@
   // one week of results: score, bench points (non-starters), opponent
   var WKR = {};
   D.week = function(w){
+    if(D.SEASON.playoffs && D.SEASON.playoffs[w]) return poWeek(+w);
+    return week0(w);
+  };
+  // playoff weeks: MFL's weeklyResults carries lineups but no scores (there are no matchups), so scores come from live scoring.
+  // Never remembered for more than 20 seconds, so the bracket moves while games are on. sec = game seconds left for the starters.
+  var POW = {};
+  function poWeek(w){
+    if(w > D.nflWeek) return Promise.resolve([]);
+    var c = POW[w]; if(c && Date.now() - c.t < 20000) return c.p;
+    var p = D.api('liveScoring', 'DETAILS=1&W=' + w).then(function(j){
+      var L = j && j.liveScoring; if(!L || (L.week && +L.week !== w)) return [];
+      var F = D.arr(L.franchise); D.arr(L.matchup).forEach(function(m){ F = F.concat(D.arr(m.franchise)); });
+      return F.filter(function(f){ return D.NAME[f.id]; }).map(function(f){
+        var pl = D.arr((f.players && f.players.player) || f.player), bench = pl.reduce(function(a, p){ return p.status === 'starter' ? a : a + D.num(p.score); }, 0);
+        return { id:f.id, s:D.num(f.score), bench:bench, opp:'', res:'', sec:D.num(f.gameSecondsRemaining), ytp:D.num(f.playersYetToPlay), cur:D.num(f.playersCurrentlyPlaying) };
+      });
+    }).catch(function(){ delete POW[w]; return c ? c.p : []; });
+    POW[w] = { t:Date.now(), p:p }; return p;
+  }
+  function week0(w){
     WKR[w] = WKR[w] || D.api('weeklyResults', 'W=' + w).then(function(j){
       var out = [];
       var wr = j && j.weeklyResults, M = D.arr(wr && wr.matchup);
@@ -367,7 +392,7 @@
       return out;
     }).catch(function(){ delete WKR[w]; return []; });  // don't remember a failed lookup; the next call tries again
     return WKR[w];
-  };
+  }
   // the week fans should see by default: last week until Tuesday 8 p.m. ET, then the coming week
   D.ffWeek = function(){
     var et = new Date(new Date().toLocaleString('en-US', { timeZone:'America/New_York' })), start = new Date(W1[0], W1[1] - 1, W1[2], 20, 0);

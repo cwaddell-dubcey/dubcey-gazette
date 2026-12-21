@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "add": {
   "league": [
    {
-    "h": "Weekly low-score penalty.",
-    "t": "In each of Weeks 1 through 13, the franchise with the lowest score pays $50 into the penalty pool. That money buys bitcoin, which is held separately from the luxury pool. The fine is called out in the Dispatch and on the home page every week.",
-    "v": "$50 / week"
+    "h": "Divisions.",
+    "t": "The 12 teams play in three divisions of four. Malört: Viva La Resistance, The Diamond Dogs, Breaking My Back and Prestige Worldwide. RumpleMinze: Entertainment 720, Windy City Wet Bandits, The Ligers and Bloodfeast Islandmen. Soup City: Full Blown Trash, Wad of Hell, Nuts on Your Drumset and The Scallywags.",
+    "v": "3 × 4"
    },
    {
-    "h": "Penalty pool payout.",
-    "t": "The penalty pool is paid out after Week 14. Half goes to the team with the most points in the whole league that week. A quarter goes to the team with the second-most.",
-    "v": "50% / 25%"
-   },
-   {
-    "h": "Best single week.",
-    "t": "The last quarter of the pool goes to the team with the highest single-week score from Weeks 1 through 13. The current record holder is shown on the home page, and every new record is announced.",
-    "v": "25%"
+    "h": "Standings.",
+    "t": "Teams are ranked by winning percentage, then by total points scored.",
+    "v": "Pct, then pts"
    },
    {
     "h": "Tiebreaker.",
@@ -26,11 +21,6 @@
     "h": "Rivalry Week.",
     "t": "Week 13, the last week of the regular season, is Rivalry Week.",
     "v": "Week 13"
-   },
-   {
-    "h": "Season payouts.",
-    "t": "The net payout pool (dues plus the luxury pool, minus expenses) is paid by placement: Winner 40%, Runner Up 15%, 3rd Place 5%, Division Winners 15% (5% each), Most Points in Weeks 1–13 6%, Weekly High Score 13% (1% for the top score in each of Weeks 1–13) and Rivalry Week 6% (1% to each Week 13 winner).",
-    "v": "100%"
    }
   ],
   "lineups": [],
@@ -64,6 +54,11 @@
     "h": "Trading FAAB.",
     "t": "FAAB dollars can be included in trades, but only during the current season. They never carry over to the next year.",
     "v": "This season"
+   },
+   {
+    "h": "Trade deadline.",
+    "t": "In-season trades close at the trade deadline, set each year by the Commish and shown on the league calendar and the home page. In 2026 it was 8:15 p.m. ET on Thursday, Oct. 29, the kickoff of Week 8's Thursday game.",
+    "v": "Week 8"
    }
   ],
   "playoffs": [
@@ -181,62 +176,99 @@
    },
    {
     "h": "Passing on a pick.",
-    "t": "A team that doesn’t want a player at its pick’s value may pass and move to the end of the order. When it picks later, the player gets the value of the pick slot it actually uses. For example, a team that passes at pick 2 picks last and pays $4.",
+    "t": "A team that doesn’t want a player at its pick’s value may pass and move to the end of the order. When it picks later, the player gets the value of the pick slot it actually uses. For example, a team that passes at pick 2 picks last, and the rookie it takes costs $4.",
     "v": "Pass"
    },
    {
     "h": "Auction draft.",
     "t": "The league holds an auction draft every year. Each team starts with a $200 budget to bid on players.",
     "v": "$200"
-   },
-   {
-    "h": "Keepers.",
-    "t": "This is a keeper league. Before each auction, a team may keep any players from its roster at the end of the previous season. Kept players’ salaries count against that year’s auction budget. Plan keepers on any team page with Plan Keepers.",
-    "v": "Any number"
-   },
-   {
-    "h": "Keeper inflation.",
-    "t": "Every kept player’s salary goes up, and the raise depends on how many players a team keeps. Each kept player goes up by one dollar more than the number kept. Keeping 1 player adds $2 to his salary. Keeping 2 adds $3 to each, keeping 3 adds $4 to each, and so on.",
-    "v": "+$(N+1) each"
-   },
-   {
-    "h": "Keeper salary.",
-    "t": "Players picked up during the season, through FAAB or free agency, carry a $0 salary for the rest of that season. A kept pickup costs $10 if the team keeps 3 or fewer players. Above that, he costs $1 more for each extra keeper: $11 with 4 keepers, $12 with 5, and so on. Every other kept player’s raise is added to his salary on MFL at the end of the season.",
-    "v": "$10+"
-   },
-   {
-    "h": "Trading budget.",
-    "t": "Auction dollars for next year’s draft can be traded. A team’s budget can rise or fall by up to $30 through trades, so every team enters the auction with between $170 and $230.",
-    "v": "$170–$230"
-   },
-   {
-    "h": "Luxury tax.",
-    "t": "Right before each auction, a team may pay extra dues to add up to $20 to its auction budget. The budget, including traded dollars, still can’t go over the $230 cap.",
-    "v": "Up to +$20"
-   },
-   {
-    "h": "Luxury pricing.",
-    "t": "Each of the first 10 added dollars costs one-tenth of annual dues ($25 at $250 dues). Each dollar from the 11th through the 20th costs one-fifth of annual dues ($50). Adding $10 costs $250, and adding the full $20 costs $750.",
-    "v": "$25 / $50"
-   },
-   {
-    "h": "Luxury money.",
-    "t": "80% of luxury tax collected is invested in bitcoin. The other 20% is invested at Bloodfeast’s discretion. The pool is added to league dues, so the yearly awards rise or fall with its value.",
-    "v": "80 / 20"
-   },
-   {
-    "h": "In-season trades.",
-    "t": "The $170–$230 limit applies only to next year’s auction budget. Once the season starts, a team may go above or below that range during the year. The limit is checked against the budget each team brings to the next auction.",
-    "v": "Next year"
-   },
-   {
-    "h": "Trading picks and dollars.",
-    "t": "Next year’s auction dollars and rookie picks can be included in any trade proposed on the site. Once the trade is accepted, both teams’ budgets and pick ownership update automatically.",
-    "v": "Tracked"
    }
   ]
  },
  "articles": [
+  {
+   "title": "Keepers & Next Year's Budget",
+   "after": "draft",
+   "rules": [
+    {
+     "h": "Keepers.",
+     "t": "This is a keeper league. Before each auction, a team may keep any players from its roster at the end of the previous season. Kept players’ salaries count against that year’s auction budget. Plan keepers on any team page with Plan Keepers.",
+     "v": "Any number"
+    },
+    {
+     "h": "Keeper inflation.",
+     "t": "Every kept player’s salary goes up, and the raise depends on how many players a team keeps. Each kept player goes up by one dollar more than the number kept. Keeping 1 player adds $2 to his salary. Keeping 2 adds $3 to each, keeping 3 adds $4 to each, and so on.",
+     "v": "+$(N+1) each"
+    },
+    {
+     "h": "Keeper salary.",
+     "t": "Players picked up during the season, through FAAB or free agency, carry a $0 salary for the rest of that season. A kept pickup costs $10 if the team keeps 3 or fewer players. Above that, he costs $1 more for each extra keeper: $11 with 4 keepers, $12 with 5, and so on. Every other kept player’s raise is added to his salary on MFL at the end of the season.",
+     "v": "$10+"
+    },
+    {
+     "h": "Trading budget.",
+     "t": "Auction dollars for next year’s draft can be traded. A team’s budget can rise or fall by up to $30 through trades, so every team enters the auction with between $170 and $230.",
+     "v": "$170–$230"
+    },
+    {
+     "h": "In-season trades.",
+     "t": "The $170–$230 limit applies only to next year’s auction budget. Once the season starts, a team may go above or below that range during the year. The limit is checked against the budget each team brings to the next auction.",
+     "v": "Next year"
+    },
+    {
+     "h": "Trading picks and dollars.",
+     "t": "Next year’s auction dollars and rookie picks can be included in any trade proposed on the site. Once the trade is accepted, both teams’ budgets and pick ownership update automatically.",
+     "v": "Tracked"
+    }
+   ]
+  },
+  {
+   "title": "Dues, Fines & Payouts",
+   "after": "playoffs",
+   "rules": [
+    {
+     "h": "Dues.",
+     "t": "Annual dues are $250 a team. Dues plus the luxury pool, minus league expenses, make up the payout pool. The books are on the Finances page, which only signed-in members can see.",
+     "v": "$250"
+    },
+    {
+     "h": "Luxury tax.",
+     "t": "Right before each auction, a team may pay extra dues to add up to $20 to its auction budget. The budget, including traded dollars, still can’t go over the $230 cap.",
+     "v": "Up to +$20"
+    },
+    {
+     "h": "Luxury pricing.",
+     "t": "Each of the first 10 added dollars costs one-tenth of annual dues ($25 at $250 dues). Each dollar from the 11th through the 20th costs one-fifth of annual dues ($50). Adding $10 costs $250, and adding the full $20 costs $750.",
+     "v": "$25 / $50"
+    },
+    {
+     "h": "Luxury money.",
+     "t": "80% of luxury tax collected is invested in bitcoin. The other 20% is invested at Bloodfeast’s discretion. The pool is added to league dues, so the yearly awards rise or fall with its value.",
+     "v": "80 / 20"
+    },
+    {
+     "h": "Weekly low-score penalty.",
+     "t": "In each of Weeks 1 through 13, the franchise with the lowest score pays $50 into the penalty pool. That money buys bitcoin, which is held separately from the luxury pool. The fine is called out in the Dispatch and on the home page every week.",
+     "v": "$50 / week"
+    },
+    {
+     "h": "Penalty pool payout.",
+     "t": "The penalty pool is paid out after Week 14. Half goes to the team with the most points in the whole league that week. A quarter goes to the team with the second-most.",
+     "v": "50% / 25%"
+    },
+    {
+     "h": "Best single week.",
+     "t": "The last quarter of the pool goes to the team with the highest single-week score from Weeks 1 through 13. The current record holder is shown on the home page, and every new record is announced.",
+     "v": "25%"
+    },
+    {
+     "h": "Season payouts.",
+     "t": "The net payout pool (dues plus the luxury pool, minus expenses) is paid by placement: Winner 40%, Runner Up 15%, 3rd Place 5%, Division Winners 15% (5% each), Most Points in Weeks 1–13 6%, Weekly High Score 13% (1% for the top score in each of Weeks 1–13) and Rivalry Week 6% (1% to each Week 13 winner).",
+     "v": "100%"
+    }
+   ]
+  },
   {
    "title": "Restricted Free Agency",
    "rules": [
@@ -349,6 +381,46 @@
      "h": "The Dubcey patch.",
      "t": "Every helmet wears the Dubcey patch, in the same spot and at the same size. The Helmet Lab won't make a helmet without it.",
      "v": "Required"
+    }
+   ]
+  },
+  {
+   "title": "League Offices & the Site",
+   "rules": [
+    {
+     "h": "The Commish.",
+     "t": "The commissioner runs the league and the site. On the site, the Commish publishes the Dispatch, keeps team names, helmets and the league calendar, keeps the books, runs the official rookie lottery draw and can record playoff picks. The Commish can also set any team's lineup on MFL when needed.",
+     "v": "Commish"
+    },
+    {
+     "h": "The Clerk.",
+     "t": "The Clerk keeps the Clerk's Office: rulings, fines and the official record.",
+     "v": "Clerk's Office"
+    },
+    {
+     "h": "Penalty shots.",
+     "t": "Penalty shots are the league's fines and tiebreakers. They're owed at the next draft, and the Clerk's Office keeps the running list. RFA bids also carry penalty shots, and whoever ends up with the player takes them.",
+     "v": "At the draft"
+    },
+    {
+     "h": "Dubcey Media.",
+     "t": "Press-pass members post stories, quick hits and graphics but run no team. RDPC also runs Restricted Free Agency, and only RDPC sees bids before each result posts.",
+     "v": "Press pass"
+    },
+    {
+     "h": "Signing in.",
+     "t": "Owners sign in to the site with their MFL username and password. The password goes to MFL once and is never stored. Lineups, waiver claims and trades made on the site are sent to MFL under that owner's own login, so MFL's rules and deadlines still apply.",
+     "v": "MFL login"
+    },
+    {
+     "h": "Members only.",
+     "t": "Real money, meaning what teams pay in and what the league pays out, is shown only to signed-in owners and press-pass members. Fantasy dollars, like salaries, FAAB and auction budgets, are public.",
+     "v": "Signed in"
+    },
+    {
+     "h": "Suggestion Box.",
+     "t": "Any signed-in owner can report a bug or suggest a feature in the Suggestion Box. The Commish marks each one planned, in progress, done or won't do.",
+     "v": "Anyone"
     }
    ]
   }

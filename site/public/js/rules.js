@@ -63,7 +63,8 @@
 
     var lg = [
       rule('The Dubcey League has played every season since 2001. It has ' + plural(nTeams, 'franchise') + '.', nTeams + ' teams'),
-      L.startWeek && L.lastRegularSeasonWeek && rule('The regular season runs from NFL Week ' + L.startWeek + ' through Week ' + L.lastRegularSeasonWeek + '.', 'Wk ' + L.startWeek + '\u2013' + L.lastRegularSeasonWeek),
+      // MFL counts the Week 14 Free-For-All as a regular-season week; the league's regular season ends at D.SEASON.regEnd
+      rule('The regular season runs from NFL Week ' + (L.startWeek || 1) + ' through Week ' + D.SEASON.regEnd + '. Week ' + D.SEASON.ffaWeek + ' is the Free-For-All, and the playoffs follow.', 'Wk ' + (L.startWeek || 1) + '\u2013' + D.SEASON.regEnd),
       L.h2h && rule(yes(L.h2h) ? 'Each week every franchise plays one head-to-head matchup. The team with more points wins.' : 'Franchises are ranked by total points scored.', yes(L.h2h) ? 'Head-to-head' : 'Total points'),
       L.precision != null && rule('Scores are kept to ' + plural(L.precision, 'decimal place') + '.')
     ].filter(Boolean).concat(custom(ADD.league));
@@ -73,19 +74,24 @@
     var lu = [];
     if(L.starters && L.starters.count) lu.push(rule('Each franchise starts ' + L.starters.count + ' players every week.', L.starters.count + ' starters'));
     sp.forEach(function(p){ lu.push({ h:POSN[p.name] || p.name, t:'', v:limit(p.limit) }); });
+    if(/^no$/i.test(L.partialLineupAllowed || '')) lu.push(rule('Every lineup must fill all ' + (L.starters && L.starters.count || '') + ' starting spots.', 'Full lineup'));
     if(L.rosterSize) lu.push(rule('No roster may hold more than ' + L.rosterSize + ' players, not counting reserve slots.', L.rosterSize + ' max'));
+    var RL = arr(L.rosterLimits && L.rosterLimits.position);
+    if(RL.length) lu.push(rule('Each roster must carry ' + RL.map(function(p){ return limit(p.limit).toLowerCase().replace(' to ', '\u2013') + ' ' + (POSN[p.name] || p.name).toLowerCase() + (/^1$/.test(String(p.limit).split('-').pop()) ? '' : 's'); }).join(', ') + '.', 'By position'));
     if(num(L.injuredReserve)) lu.push(rule('Each franchise has ' + plural(L.injuredReserve, 'injured reserve slot') + '. Players there do not count against the roster limit.', L.injuredReserve + ' IR'));
     if(num(L.taxiSquad)) lu.push(rule('Each franchise may stash up to ' + plural(L.taxiSquad, 'player') + ' on the taxi squad.', L.taxiSquad + ' taxi'));
-    if(L.lockout) lu.push(rule(/^no$/i.test(L.lockout) ? 'Lineups lock at the first kickoff of the week.' : 'Each player locks at his own game\u2019s kickoff. Players in later games can still be swapped in or out.', /^no$/i.test(L.lockout) ? 'Week lock' : 'Game lock'));
+    // MFL's "lockout" = lock the whole lineup at the week's first kickoff. "No" means each player locks at his own game.
+    if(L.lockout) lu.push(rule(/^yes$/i.test(L.lockout) ? 'Lineups lock at the first kickoff of the week.' : 'Each player locks at his own game\u2019s kickoff. Players in later games can still be swapped in or out.', /^yes$/i.test(L.lockout) ? 'Week lock' : 'Game lock'));
     A.push({ id:'lineups', title:'Rosters & Lineups', src:'FROM MFL', rules:lu.concat(custom(ADD.lineups)) });
 
     A.push({ id:'scoring', title:'Scoring', src:'FROM MFL', html:scoringHTML([R[1], R[2]]), rules:custom(ADD.scoring) });
 
     var mv = [];
     if(L.currentWaiverType) mv.push(rule('Players are added off waivers by ' + (WAIV[L.currentWaiverType] || L.currentWaiverType).toLowerCase() + '.', WAIV[L.currentWaiverType] ? WAIV[L.currentWaiverType].split(',')[0] : L.currentWaiverType));
-    if(num(L.salaryCapAmount)) mv.push(rule('Each franchise gets a $' + num(L.salaryCapAmount) + ' budget for the season.', '$' + num(L.salaryCapAmount)));
-    if(L.bbidMinimum != null) mv.push(rule('The lowest bid allowed is $' + num(L.bbidMinimum) + '.', '$' + num(L.bbidMinimum)));
-    if(num(L.bbidIncrement)) mv.push(rule('Bids go up in $' + num(L.bbidIncrement) + ' steps.', '$' + num(L.bbidIncrement)));
+    // (MFL's salaryCapAmount is the $200 auction budget, covered under The Drafts, not a waiver budget)
+    if(L.bbidMinimum != null) mv.push(rule('The lowest waiver bid allowed is $' + num(L.bbidMinimum) + '.', '$' + num(L.bbidMinimum)));
+    if(num(L.bbidIncrement)) mv.push(rule('Waiver bids go up in $' + num(L.bbidIncrement) + ' steps.', '$' + num(L.bbidIncrement)));
+    if(num(L.defaultTradeExpirationDays)) mv.push(rule('A trade offer expires after ' + plural(L.defaultTradeExpirationDays, 'day') + ' unless it is answered or withdrawn first.', num(L.defaultTradeExpirationDays) + ' days'));
     A.push({ id:'moves', title:'Waivers & Trades', src:'FROM MFL', rules:mv.concat(custom(ADD.moves)) });
     if(arr(ADD.draft).length) A.push({ id:'draft', title:'The Drafts', rules:custom(ADD.draft) });
 
@@ -94,7 +100,8 @@
     if(L.playoffTeams && !arr(ADD.playoffs).length) po.push(rule('The top ' + L.playoffTeams + ' teams make the playoffs.', L.playoffTeams + ' teams'));
     A.push({ id:'playoffs', title:'Playoffs', src:'FROM MFL', rules:po.concat(custom(ADD.playoffs)) });
 
-    arr(RB.articles).forEach(function(a, i){ A.push({ id:'x' + i, title:a.title, rules:custom(a.rules) }); });
+    // extra articles; "after" places one right after a built-in article (e.g. keepers after The Drafts)
+    arr(RB.articles).forEach(function(a, i){ var x = { id:'x' + i, title:a.title, rules:custom(a.rules) }, at = -1; A.forEach(function(y, j){ if(a.after && y.id === a.after) at = j; }); if(at > -1){ A.splice(at + 1, 0, x); } else A.push(x); });
 
     var b = R[4];
     if(b && b.text){

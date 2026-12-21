@@ -183,7 +183,7 @@
 
 
   // the playoff field: the lead story on the home page from the end of the regular season until the title game is decided
-  D.bracket().then(function(B){
+  function poBanner(){ D.bracket().then(function(B){
     if(!B || !B.regDone){ $('hpo').hidden = true; hcSet('hpo', ''); return; }
     var O = B.clock && B.clock.field ? B.seeds : B.order, nm = function(id){ return esc(D.SHORT[id] || D.NAME[id]); }, fn = function(id){ return esc(D.NAME[id] || id); }, d = function(id){ var x = D.div(id); return x ? x.name.toUpperCase() : ''; };
     var tile = function(id, i){ return '<span class="hpot' + (i < 3 ? ' c' : '') + '"><u>' + (i + 1) + '</u><img src="' + helm(id) + '" alt=""><b>' + nm(id) + '</b><i class="mono">' + (i < 3 ? '♔ ' + d(id) : i < 6 ? 'BEST RECORD' : 'FREE-FOR-ALL') + ' · ' + D.recStr(B.rec[id]) + '</i></span>'; };
@@ -195,23 +195,32 @@
       p = 'Their pick is due by ' + TF.format(new Date(CR.deadline)) + ' ET.' + (CR.ev || []).filter(function(e){ return e.k !== 'miss'; }).map(function(e){ return ' ' + fn(e.by) + (e.k === 'auto' ? ' got ' : ' picked ') + fn(e.pick) + '.'; }).join('');
     }
     else if(B.done < B.weeks[0] && B.picks.filter(Boolean).length === 3 && B.R1.every(function(g){ return g.a && g.b; })){
-      k = 'THE BRACKET IS SET · ROUND 1 · WEEK ' + B.weeks[0]; h = 'The champions have picked';
+      var on1 = B.R1.some(function(g){ return g.sa != null; });
+      k = (on1 ? 'THE PLAYOFFS · ROUND 1 · WEEK ' : 'THE BRACKET IS SET · ROUND 1 · WEEK ') + B.weeks[0]; h = on1 ? 'Round 1 is live' : 'The champions have picked';
       p = B.R1.map(function(g, i){ return i < 3 ? fn(g.a) + ' picked ' + fn(g.b) + '.' : ' Nobody picked ' + fn(g.a) + ' or ' + fn(g.b) + ', so they play each other.'; }).join(' ').replace(/\.  /g, '. ');
+    }
+    else if(B.R1.every(function(g){ return g.win; })){
+      var sfSet = B.SF.every(function(g){ return g.a && g.b; }), fnSet = B.FN.a && B.FN.b, and = function(L){ return L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L.join(''); };
+      if(fnSet){ k = 'THE PLAYOFFS · WEEK ' + B.weeks[2]; h = esc(D.bowl()) + ' is set'; p = fn(B.FN.a) + ' and ' + fn(B.FN.b) + ' play for the title. ' + fn(B.TP.a) + ' and ' + fn(B.TP.b) + ' play for third.'; }
+      else if(sfSet){ k = 'THE PLAYOFFS · SEMIFINALS · WEEK ' + B.weeks[1]; h = B.SF.some(function(g){ return g.sa != null; }) ? 'The semifinals are live' : 'The semifinals are set'; p = B.SF.map(function(g){ return fn(g.a) + ' play ' + fn(g.b) + '.'; }).join(' ') + ' The winners meet in ' + esc(D.bowl()) + '.'; }
+      else { k = 'THE PLAYOFFS · ROUND 1 · FINAL'; h = 'Four teams left'; p = and(B.R1.map(function(g){ return fn(g.win); })) + ' are in the semifinals. ' + fn(B.sfTop) + ', the highest seed left, pick first' + (B.clock && B.clock.open ? ' on ' + new Date(B.clock.open.sf).toLocaleString('en-US', { timeZone:'America/New_York', weekday:'long' }) + ' at 9 a.m. ET' : '') + '.'; }
     }
     else if(B.done >= B.weeks[0]){ k = 'THE PLAYOFFS'; h = 'The bracket is live'; p = 'Eight teams, three rounds, one Dubcey. Follow every game on the bracket.'; }
     else if(B.ffIn.length === 2){ k = 'THE PLAYOFF FIELD IS SET'; h = 'Eight teams. Now the champions pick.'; p = fn(B.ffIn[0]) + ' and ' + fn(B.ffIn[1]) + ' won the Free-For-All. ' + fn(O[0]) + ' pick their first-round opponent first, then ' + fn(O[1]) + ', then ' + fn(O[2]) + '.'; }
     else { k = 'BREAKING · THE PLAYOFF FIELD'; h = 'The division champions are crowned'; p = fn(O[0]) + ' win ' + esc(D.div(O[0]) ? D.div(O[0]).name : 'their division') + ' and the No. 1 seed' + (B.pf === O[0] ? ', plus the regular-season points title' : '') + '. ' + fn(O[1]) + ' take ' + esc(D.div(O[1]) ? D.div(O[1]).name : 'their division') + ' and No. 2, and ' + fn(O[2]) + ' take ' + esc(D.div(O[2]) ? D.div(O[2]).name : 'their division') + ' and No. 3. The Free-For-All fills the last two spots.'; }
     var tiles = O.slice(0, 6).map(tile).join('') + (B.ffIn.length === 2 ? '' : '<span class="hpot q"><u>+2</u><b>Free-For-All</b><i class="mono">' + B.ffa.map(function(x){ return nm(x.id).toUpperCase(); }).join(' · ') + '</i></span>');
     if(B.ffIn.length === 2) tiles += B.ffIn.map(function(id, j){ return tile(id, 6 + j); }).join('');
-    if(!B.champ && B.picks.filter(Boolean).length === 3 && B.R1.every(function(g){ return g.a && g.b; }) && !B.R1.every(function(g){ return g.win; })){
-      r1t = true; tiles = B.R1.map(function(g, i){ var sa = B.seeds.indexOf(g.a) + 1, sb = B.seeds.indexOf(g.b) + 1, live = g.sa != null && (g.sa || g.sb);
-        var side = function(id, s, sc, fl){ return '<span class="hpms' + (g.win === id ? ' w' : '') + '"><img' + (fl ? ' class="fl"' : '') + ' src="' + helm(id) + '" alt=""><b>' + nm(id) + '</b><i class="mono">' + (live ? D.pts(sc) : s + ' SEED · ' + D.recStr(B.rec[id])) + '</i></span>'; };
-        return '<span class="hpom"><u class="mono">' + (i < 3 ? sa + ' SEED’S PICK' : 'NOBODY PICKED') + '</u><span class="hpmr">' + side(g.a, sa, g.sa, false) + '<em class="mono">VS</em>' + side(g.b, sb, g.sb, true) + '</span></span>'; }).join('');
+    if(!B.champ && B.picks.filter(Boolean).length === 3 && B.R1.every(function(g){ return g.a && g.b; })){
+      var rd = B.FN.a && B.FN.b ? 2 : B.SF.every(function(g){ return g.a && g.b; }) ? 1 : 0, RG = rd === 2 ? [B.FN, B.TP] : rd ? B.SF : B.R1;
+      r1t = true; tiles = RG.map(function(g, i){ var sa = B.seeds.indexOf(g.a) + 1, sb = B.seeds.indexOf(g.b) + 1, live = g.sa != null && (g.sa || g.sb);
+        var side = function(id, s, sc, fl){ return '<span class="hpms' + (g.win === id ? ' w' : '') + '"><img' + (fl ? ' class="fl"' : '') + ' src="' + helm(id) + '" alt=""><b>' + nm(id) + '</b><i class="mono">' + (live ? '<em class="hpsc">' + D.pts(sc) + '</em>' : s + ' SEED · ' + D.recStr(B.rec[id])) + '</i></span>'; };
+        return '<span class="hpom"><u class="mono">' + (rd === 2 ? (i ? 'THIRD PLACE' : esc(D.bowl().toUpperCase())) : rd ? (i ? 'THE OTHER SEMIFINAL' : 'THE PICK') : i < 3 ? sa + ' SEED’S PICK' : 'NOBODY PICKED') + (g.win ? ' · FINAL' : g.live ? ' · LIVE' : '') + '</u><span class="hpmr">' + side(g.a, sa, g.sa, false) + '<em class="mono">VS</em>' + side(g.b, sb, g.sb, true) + '</span></span>'; }).join('');
     }
     var el = $('hpo'); el.href = D.href('bracket');
-    el.innerHTML = '<div class="hpok mono">' + k + '</div><h2>' + h + '</h2><p>' + p + '</p>' + (B.champ ? '' : '<div class="hpos' + (B.ffIn.length === 2 ? ' hpos8' : '') + (r1t ? ' hpos4' : '') + '">' + tiles + '</div>') + '<span class="hpob mono">SEE THE BRACKET →</span>';
+    el.innerHTML = '<div class="hpok mono">' + k + '</div><h2>' + h + '</h2><p>' + p + '</p>' + (B.champ ? '' : '<div class="hpos' + (B.ffIn.length === 2 ? ' hpos8' : '') + (r1t ? ' hpos4' + (rd ? ' hpos2' : '') : '') + '">' + tiles + '</div>') + '<span class="hpob mono">SEE THE BRACKET →</span>';
     el.hidden = false; hcSet('hpo', el.innerHTML);
-  }).catch(function(){});
+  }).catch(function(){}); }
+  poBanner(); setInterval(function(){ if(!document.hidden) poBanner(); }, 60000);
   // banner at the top of the page for 24 hours after a week's last game ends: who took the low score
   D.doneWeek().then(function(d){
     var now = Date.now(), e = d;

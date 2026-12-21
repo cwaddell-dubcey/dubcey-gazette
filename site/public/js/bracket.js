@@ -156,16 +156,24 @@
   function toast(m, bad){ var t = $('toast'); t.textContent = m; t.className = 'toast mono' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function(){ t.hidden = true; }, 2600); }
   function seedNo(id){ var i = S.B.seeds.indexOf(id); return i > -1 ? i + 1 : ''; }
   function tag(id){ var i = S.B.seeds.indexOf(id), d = D.div(id); return i < 0 ? '' : i < 3 ? '♔ ' + (d ? d.name.toUpperCase() : 'DIVISION') + ' CHAMPS' : i < 6 ? 'BEST RECORD' : 'FREE-FOR-ALL'; }
-  function team(id, sc, win, lbl){
+  function team(id, sc, win, lbl, st){
     if(!id) return '<div class="bkt bkempty"><span class="bksd"></span><span class="bkn mono">' + (lbl || 'TBD') + '</span><b></b></div>';
-    return '<a class="bkt' + (win === id ? ' bkw' : win ? ' bkl' : '') + '" href="' + D.href('teams', 'f=' + id) + '"><span class="bksd">' + seedNo(id) + '</span><img src="' + helm(id) + '" alt=""><span class="bkn"><b>' + esc(D.SHORT[id] || D.NAME[id]) + '</b><i class="mono">' + D.recStr(S.B.rec[id]) + '</i></span><b class="bksc">' + (sc != null ? D.pts(sc) : '') + '</b></a>';
+    return '<a class="bkt' + (win === id ? ' bkw' : win ? ' bkl' : '') + '" href="' + D.href('teams', 'f=' + id) + '"><span class="bksd">' + seedNo(id) + '</span><img src="' + helm(id) + '" alt=""><span class="bkn"><b>' + esc(D.SHORT[id] || D.NAME[id]) + '</b><i class="mono">' + D.recStr(S.B.rec[id]) + (st || '') + '</i></span><b class="bksc">' + (sc != null ? D.pts(sc) : '') + '</b></a>';
   }
-  function game(g, k, lbls){ return '<div class="bkg' + (g.live ? ' bklive' : '') + '">' + (k ? '<div class="bkgk mono">' + k + '</div>' : '') + team(g.a, g.sa, g.win, lbls && lbls[0]) + team(g.b, g.sb, g.win, lbls && lbls[1]) + '</div>'; }
+  function left(g, y, c){ return !g.live ? '' : ' · ' + (c ? c + ' PLAYING' + (y ? ', ' + y + ' TO PLAY' : '') : y ? y + ' TO PLAY' : 'ALL DONE'); }
+  function game(g, k, lbls){
+    if(g.sa != null){ var up = g.live && g.sa !== g.sb ? (g.sa > g.sb ? g.a : g.b) : '';
+      return '<div class="bkg' + (g.live ? ' bklive' : '') + '"><div class="bkgk mono"><span>' + (k || '') + '</span><b class="' + (g.live ? 'bkon2' : '') + '">' + (g.live ? '● LIVE' : 'FINAL') + '</b></div>' +
+        team(g.a, g.sa, g.win, '', left(g, g.ya, g.ca)).replace('class="bkt', 'class="bkt' + (up === g.a ? ' bkup' : '')) + team(g.b, g.sb, g.win, '', left(g, g.yb, g.cb)).replace('class="bkt', 'class="bkt' + (up === g.b ? ' bkup' : '')) +
+        '<a class="bkbox mono" href="' + D.href('scores', 'w=' + g.w + '&m=' + boxNo(g)) + '">BOX SCORE →</a></div>'; }
+    return '<div class="bkg' + (g.live ? ' bklive' : '') + '">' + (k ? '<div class="bkgk mono">' + k + '</div>' : '') + team(g.a, g.sa, g.win, lbls && lbls[0]) + team(g.b, g.sb, g.win, lbls && lbls[1]) + '</div>'; }
+  // where this game sits on the scores page for its week (same order as D.playoffGames)
+  function boxNo(g){ var B = S.B, L = (g.w === B.weeks[0] ? B.R1 : g.w === B.weeks[1] ? B.SF : [B.FN, B.TP]).filter(function(x){ return x.a && x.b; }); return Math.max(0, L.indexOf(g)); }
   function draw(){
     var B = S.B; if(!B){ $('bkb').innerHTML = '<div class="card"><div class="ld mono">THE BRACKET ISN’T READY YET.</div></div>'; return; }
     var W = B.weeks, boss = !!S.me.commish, step = B.picks.length;
     var CK = B.clock, CR = CK && CK.field && (CK.sf && (CK.sf.on || CK.sf.started) ? CK.sf : CK.r1);
-    $('bkst').textContent = CR && CR.on ? 'ON THE CLOCK · ' + (D.SHORT[CR.on] || '').toUpperCase() : B.champ ? 'FINAL' : B.done >= W[0] ? 'PLAYOFFS UNDER WAY' : B.ffDone ? 'FIELD SET · PICKS NEXT' : B.regDone ? 'SIX SET · TWO TO COME' : 'IF THE SEASON ENDED TODAY';
+    $('bkst').textContent = CR && CR.on ? 'ON THE CLOCK · ' + (D.SHORT[CR.on] || '').toUpperCase() : B.champ ? 'FINAL' : B.R1.concat(B.SF, [B.FN, B.TP]).some(function(g){ return g.live; }) ? '● GAMES LIVE' : B.done >= W[0] ? 'PLAYOFFS UNDER WAY' : B.ffDone ? 'FIELD SET · PICKS NEXT' : B.regDone ? 'SIX SET · TWO TO COME' : 'IF THE SEASON ENDED TODAY';
     // the field
     var cards = (B.clock && B.clock.field ? B.seeds : B.order).slice(0, 6).map(function(id, i){ return '<a class="bkf' + (i < 3 ? ' bkcrown' : '') + '" href="' + D.href('teams', 'f=' + id) + '"><span class="bkfs">' + (i + 1) + '</span><img src="' + helm(id) + '" alt=""><b>' + esc(D.NAME[id]) + '</b><i class="mono">' + D.recStr(B.rec[id]) + ' · ' + tag(id) + (id === B.pf ? ' · POINTS TITLE' : '') + '</i></a>'; }).join('') +
       [0, 1].map(function(k){ var id = B.ffIn[k]; return id ? '<a class="bkf bkffa" href="' + D.href('teams', 'f=' + id) + '"><span class="bkfs">' + (7 + k) + '</span><img src="' + helm(id) + '" alt=""><b>' + esc(D.NAME[id]) + '</b><i class="mono">' + D.recStr(B.rec[id]) + ' · WON THE FREE-FOR-ALL</i></a>' :
@@ -198,7 +206,7 @@
     (K && K.ok ? go(K) : D.picks().then(go)).catch(function(){ S.B = null; draw(); });
   }
   setInterval(function(){ if(S.B && S.B.clock) tick(); }, 1000);
-  setInterval(function(){ if(S.B && S.B.clock && !document.hidden && !S.busy) load(); }, 30000);
+  setInterval(function(){ if(S.B && !document.hidden && !S.busy) load(); }, 30000);
   document.addEventListener('change', function(e){
     var p = e.target.closest('select[data-pick]'), f = e.target.closest('[data-sf]'); if(!(p || f) || !e.target.value) return;
     var P = JSON.parse(JSON.stringify(S.B.raw || {}));

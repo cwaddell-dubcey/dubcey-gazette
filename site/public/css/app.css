@@ -3970,3 +3970,16 @@ button.pkt2:disabled{opacity:.5;cursor:wait}
 .hpms i{display:block;font-style:normal;font-size:8.5px;letter-spacing:.06em;color:#9FB4CC;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hpms.w b{color:#E0A72B}
 @media (max-width:700px){.hpms img{height:46px}.hpom{padding:6px 10px 8px}}
+/* playoff games: centered banner helmets, live scores on the bracket */
+.hpot img,.hpms img{margin-left:auto;margin-right:auto}
+.hpms .hpsc{font:400 17px/1.2 'Alfa Slab One',serif;font-style:normal;color:#F7EFDB;letter-spacing:0}
+.hpms.w .hpsc{color:#E0A72B}
+.bkg .bkgk{display:flex;justify-content:space-between;gap:8px}
+.bkgk b{font:inherit;font-weight:700}
+.bkgk .bkon2{color:#c8282d}
+.bkt.bkup{background:#fff}
+.bkt.bkup .bksc{color:#c8282d}
+.bkbox{display:block;text-align:right;font-size:8.5px;letter-spacing:.1em;color:#6B6455;text-decoration:none;padding:6px 10px;border-top:1px solid #E4DCC5}
+.bkbox:hover{color:#c8282d}
+.hpos.hpos4.hpos2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+@media (max-width:700px){.hpos.hpos4.hpos2{grid-template-columns:1fr}}

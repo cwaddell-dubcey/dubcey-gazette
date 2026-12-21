@@ -192,6 +192,17 @@ function pkRun(line, pool, log, start, now, auto, one) {
   }
   return { picks, when, missed: Object.keys(missed), on, deadline: dl, since: on ? t : 0, avail: left(), ev, done: !on && !q.length, queue: q };
 }
+// a finished playoff week. MFL's weeklyResults has no scores in Weeks 15-17 (no matchups), so read live scoring, and only
+// trust it once every starter on the teams that matter is done. Returns null until then.
+async function pkPlayoffWeek(ctx, w, need) {
+  const j = await cachedJSON(ctx, `${HOST}/${Y}/export?TYPE=liveScoring&L=${L}&W=${w}&DETAILS=1&JSON=1`, 60), ls = j && j.liveScoring, o = {};
+  if (!ls || (ls.week && +ls.week !== w)) return null;
+  arr(ls.franchise).concat(...arr(ls.matchup).map(m => arr(m.franchise))).forEach(f => {
+    const pl = arr((f.players && f.players.player) || f.player);
+    o[f.id] = { s: +f.score || 0, sec: +f.gameSecondsRemaining || 0, bench: pl.reduce((a, p) => p.status === 'starter' ? a : a + (+p.score || 0), 0) };
+  });
+  return need.every(id => o[id] && o[id].s > 0 && o[id].sec === 0) ? o : null;
+}
 async function pickState(env, ctx, now) {
   const getJ = async (k, d) => { try { return JSON.parse((env.DC && await env.DC.get(k)) || 'null') || d; } catch (e) { return d; } };
   const K = 'pk:' + Y, st = await getJ(K, { log: [], start: {} });
@@ -206,9 +217,15 @@ async function pickState(env, ctx, now) {
     const un = r1.avail.slice().sort((a, b) => seedOf(a) - seedOf(b)), G = F.slice(0, 3).map(c => [c, r1.picks[c]]).concat([un]);
     const rank = id => id === un[0] ? 3 : id === un[1] ? 4 : seedOf(id) < 3 ? seedOf(id) : 10 + seedOf(id);
     try {
-      const W = await pkWeek(env, ctx, PK.r1), win = G.map(([a, b]) => { const x = W[a], y = W[b]; return x && y && (x.s || y.s) ? (x.s > y.s || (x.s === y.s && x.bench >= y.bench) ? a : b) : ''; });
+      let win = st.r1win || null;
+      if (!win) {
+        const W = await pkPlayoffWeek(ctx, PK.r1, F);
+        win = G.map(([a, b]) => { if (!W) return ''; const x = W[a], y = W[b]; return x.s > y.s || (x.s === y.s && x.bench >= y.bench) ? a : b; });
+        // locked when the semifinal clock opens, so a late stat correction can't change the field mid-pick
+        if (W && now >= o2 && env.DC) { st.r1win = win.slice(); await env.DC.put(K, JSON.stringify(st)); }
+      }
       if (win.every(Boolean)) {
-        const ord = win.sort((a, b) => rank(a) - rank(b)), log = st.log.filter(x => x.rd === 'sf');
+        const ord = win.slice().sort((a, b) => rank(a) - rank(b)), log = st.log.filter(x => x.rd === 'sf');
         // the top seed left picks from the other three; if it misses, the next seed picks; if both miss, highest plays lowest
         const sf = pkRun(ord.slice(0, 2), ord, log, o2, now, null, true);
         const a = Object.keys(sf.picks).find(k => sf.picks[k]), games = a ? [[a, sf.picks[a]]] : sf.done ? [[ord[0], ord[3]]] : [];
@@ -512,8 +529,9 @@ export default {
       if (b.undo || b.start != null || b.relock) {
         if (!boss) return json({ ok: false, error: 'Commissioner only.' }, 403);
         if (b.undo) { const i = st.log.map(x => x.rd).lastIndexOf(rd); if (i > -1) st.log.splice(i, 1); }
+        if (b.start && rd === 'sf' && !st.r1win && !(st.field && await pkPlayoffWeek(ctx, PK.r1, st.field).catch(() => null))) return json({ ok: false, error: 'Round 1 isn\u2019t final yet.' }, 400);
         if (b.start != null) { if (b.start) st.start[rd] = now; else delete st.start[rd]; }
-        if (b.relock) delete st.field;
+        if (b.relock) { if (rd === 'sf') delete st.r1win; else delete st.field; }
         return done();
       }
       const R = S.pub[rd];
