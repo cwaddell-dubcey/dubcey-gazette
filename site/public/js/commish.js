@@ -86,9 +86,30 @@
   }
 
   /* ---------- week data pack: results with names, standings, the week's moves, next week's games ---------- */
+  // playoff weeks: MFL has no matchups, scores or optimal lineups in weeklyResults, so build the same shape from live scoring,
+  // the bracket and the league's own lineup limits
+  function poResults(w){
+    return Promise.all([D.api('liveScoring', 'DETAILS=1&W=' + w), D.playoffGames(w), D.api('league')]).then(function(r){
+      var by = {}, F = arr(r[0] && r[0].liveScoring && r[0].liveScoring.franchise), st = (r[2] && r[2].league && r[2].league.starters) || {}, ids = [];
+      F.forEach(function(f){ by[f.id] = f; f.player = arr((f.players && f.players.player) || f.player); f.player.forEach(function(p){ ids.push(p.id); }); });
+      return D.players(ids).then(function(){
+        var lim = {}, tot = D.num(st.count) || 10; arr(st.position).forEach(function(p){ var a = String(p.limit).split('-'); lim[p.name] = [+a[0], +(a[1] || a[0])]; });
+        F.forEach(function(f){
+          var pl = f.player.slice().sort(function(a, b){ return D.num(b.score) - D.num(a.score); }), n = {}, k = 0, pos = function(p){ return D.pinfo(p.id)[1]; }, take = function(p){ p.shouldStart = '1'; n[pos(p)] = (n[pos(p)] || 0) + 1; k++; };
+          pl.forEach(function(p){ p.shouldStart = '0'; });
+          pl.forEach(function(p){ var l = lim[pos(p)]; if(l && (n[pos(p)] || 0) < l[0]) take(p); });
+          pl.forEach(function(p){ var l = lim[pos(p)]; if(k < tot && p.shouldStart === '0' && l && (n[pos(p)] || 0) < l[1]) take(p); });
+          f.opt_pts = Math.round(pl.reduce(function(a, p){ return a + (p.shouldStart === '1' ? D.num(p.score) : 0); }, 0) * 100) / 100;
+        });
+        var M = r[1].map(function(g){ var a = by[g[0]], b = by[g[1]]; if(!a || !b) return null; var d = D.num(a.score) - D.num(b.score); a.result = d > 0 ? 'W' : d < 0 ? 'L' : 'T'; b.result = d < 0 ? 'W' : d > 0 ? 'L' : 'T'; return { franchise:[a, b] }; }).filter(Boolean);
+        return { weeklyResults:{ week:String(w), matchup:M } };
+      });
+    });
+  }
   function pack(w){
-    w = +w; var no = function(){ return null; };
-    return Promise.all([D.api('weeklyResults', 'W=' + w), D.api('leagueStandings').catch(no), D.api('transactions').catch(no), D.api('schedule', 'W=' + (w + 1)).catch(no), D.api('rosters').catch(no)]).then(function(r){
+    w = +w; var no = function(){ return null; }, PO = D.SEASON.playoffs || {}, nextPO = PO[w + 1] ? D.playoffGames(w + 1).catch(function(){ return []; }) : Promise.resolve([]), NG = [];
+    nextPO.then(function(g){ NG = g; });
+    return Promise.all([PO[w] ? poResults(w) : D.api('weeklyResults', 'W=' + w), D.api('leagueStandings').catch(no), D.api('transactions').catch(no), D.api('schedule', 'W=' + (w + 1)).catch(no), D.api('rosters').catch(no), nextPO]).then(function(r){
       var M = arr(r[0] && r[0].weeklyResults && r[0].weeklyResults.matchup), ids = [], SAL = {};
       if(!M.length) throw 'NO RESULTS FOR WEEK ' + w;
       M.forEach(function(m){ arr(m.franchise).forEach(function(f){ arr(f.player).forEach(function(p){ ids.push(p.id); }); }); });
@@ -123,6 +144,7 @@
         });
         var NX = arr(r[3] && r[3].schedule && r[3].schedule.weeklySchedule)[0];
         if(NX && arr(NX.matchup).length){ L.push('', '== WEEK ' + (w + 1) + ' MATCHUPS (MFL spread)'); arr(NX.matchup).forEach(function(m){ var F = arr(m.franchise), a = F.filter(function(x){ return x.isHome !== '1'; })[0] || F[0], h = F.filter(function(x){ return x !== a; })[0] || F[1]; if(a && h) L.push(tn(a.id) + ' @ ' + tn(h.id) + (h.spread ? ' \u00b7 home spread ' + h.spread : '')); }); }
+        if(NG.length){ L.push('', '== WEEK ' + (w + 1) + ' MATCHUPS (from the bracket)'); NG.forEach(function(g){ L.push(tn(g[0]) + ' vs ' + tn(g[1])); }); }
         return L.join('\n');
       });
     });

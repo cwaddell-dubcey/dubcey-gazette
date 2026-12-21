@@ -24,7 +24,7 @@
   });
 
   function boot(w){
-    S.start = {}; S.lock = {}; S.live = null; S.opp = ''; S.nfl = {}; S.pj = {}; S.dirty = false;
+    S.start = {}; S.lock = {}; S.lsec = {}; S.live = null; S.opp = ''; S.nfl = {}; S.pj = {}; S.dirty = false;
     Promise.all([w ? D.api('liveScoring', 'W=' + w) : D.api('liveScoring').then(function(j){
       // default week rolls forward Tuesday 8 p.m. ET, so owners can set next week's lineup early
       var cur = num(j && j.liveScoring && j.liveScoring.week), want = Math.max(cur, D.ffWeek ? num(D.ffWeek()) : 0); S.cur = cur;
@@ -35,17 +35,22 @@
       arr(r[2] && r[2].rosters && r[2].rosters.franchise).forEach(function(f){ S.R[f.id] = arr(f.player).map(function(p){ return p.id; }); });
       S.rec = r[3].rec;
       arr(L && L.matchup).forEach(function(m){ var f = arr(m.franchise); f.forEach(function(x, i){ if(x.id === S.me){ S.live = x; S.opp = f[1 - i] && f[1 - i].id; } }); });
+      // playoff weeks: MFL lists the teams with no matchups, so take the lineup from that list and the opponent from the bracket
+      if(!S.live) S.live = arr(L && L.franchise).filter(function(x){ return x.id === S.me; })[0] || null;
+      if(!S.live && !D.LOCAL) throw 'no lineup data';  // never show a blank lineup just because MFL didn't answer
+      if(!S.opp && D.SEASON.playoffs && D.SEASON.playoffs[S.week]) D.playoffGames(S.week).then(function(G){ var g = G.filter(function(x){ return x.indexOf(S.me) > -1; })[0]; if(!g) return; S.opp = g[0] === S.me ? g[1] : g[0]; if(S.tab === 'lineup' && $('save') && !S.dirty) lineup(); });
       var mine = S.live ? arr((S.live.players && S.live.players.player) || S.live.player) : [];
-      mine.forEach(function(p){ S.start[p.id] = p.status === 'starter'; var sec = num(p.gameSecondsRemaining); S.lock[p.id] = !D.LOCAL && (sec > 0 && sec < 3600 || (num(p.score) > 0 && sec === 0)); });
+      mine.forEach(function(p){ S.start[p.id] = p.status === 'starter'; S.lsec[p.id] = p.gameSecondsRemaining == null ? null : num(p.gameSecondsRemaining); });
       (S.R[S.me] || []).forEach(function(id){ if(!(id in S.start)) S.start[id] = false; });
       var ids = Object.keys(S.start); Object.keys(S.R).forEach(function(k){ ids = ids.concat(S.R[k]); });
       return Promise.all([D.players(ids), extras()]);
     }).then(function(){ S.bootTry = 0; kickLock(); draw(); }).catch(function(){ if(!S.bootTry){ S.bootTry = 1; $('mtb').innerHTML = '<div class="ld mono">MFL IS SLOW \u2014 TRYING AGAIN\u2026</div>'; setTimeout(function(){ boot(w); }, 2000); return; } S.bootTry = 0; $('mtb').innerHTML = '<div class="ld mono">COULDN\u2019T LOAD YOUR TEAM. TRY AGAIN IN A MINUTE.<br><button type="button" class="btn ghost2 rtry" data-reload>TRY AGAIN</button></div>'; });
   }
-  // a player locks (starter or bench) once his NFL game kicks off
+  // each player (starter or bench) locks on his own, only once his own NFL game has kicked off. MFL's schedule decides;
+  // if it has no kickoff time for his team, fall back to whether his game clock has started
   function kickLock(){
     if(D.LOCAL) return; var now = Date.now();
-    Object.keys(S.start).forEach(function(id){ var g = S.nfl[D.pinfo(id)[2]]; if(g && ((g.kick && g.kick <= now) || (g.sec > 0 && g.sec < 3600))) S.lock[id] = true; });
+    Object.keys(S.start).forEach(function(id){ var g = S.nfl[D.pinfo(id)[2]]; var sec = S.lsec[id]; if(g && g.kick ? g.kick <= now : sec > 0 && sec < 3600) S.lock[id] = true; });
     if(!S.lkT) S.lkT = setInterval(function(){ var n = Object.keys(S.lock).filter(function(k){ return S.lock[k]; }).length; kickLock(); if(S.tab === 'lineup' && Object.keys(S.lock).filter(function(k){ return S.lock[k]; }).length !== n) lineup(); }, 60000);
   }
   // matchup, kickoff, projection and season average for every player on my roster
@@ -101,7 +106,7 @@
       (v.lim.count ? '<span class="chip mono' + (v.n === v.lim.count ? '' : ' no') + '">TOTAL ' + v.n + '<em>/' + v.lim.count + '</em></span>' : '');
     var wp = '', w0 = S.cur || S.week; for(var k = w0; k <= Math.min(17, w0 + 4); k++) wp += '<button type="button" class="' + (k === S.week ? 'on' : '') + '" data-lw="' + k + '">WK ' + k + (k === S.cur ? ' \u00b7 NOW' : '') + '</button>';
     $('mtb').innerHTML = '<div class="luwk mono"><span>SET LINEUP FOR</span><div>' + wp + '</div></div>' + opp +
-      '<div class="lugrid"><article class="card"><div class="bar mono"><span>STARTERS' + (Object.keys(S.pj).length ? ' \u00b7 PROJ ' + D.pts(Math.round(st.reduce(function(a, id){ return a + (S.pj[id] || 0); }, 0) * 10) / 10) : '') + '</span><span>PICK ONE TO BENCH</span></div>' + (st.map(function(id){ return prow(id, true); }).join('') || '<div class="ld mono">NO STARTERS SET</div>') + '</article>' +
+      '<div class="lugrid"><article class="card"><div class="bar mono"><span>STARTERS' + (Object.keys(S.pj).length ? ' \u00b7 PROJ ' + D.pts(Math.round(st.reduce(function(a, id){ return a + (S.pj[id] || 0); }, 0) * 10) / 10) : '') + '</span><span>PICK ONE TO BENCH</span></div>' + (st.map(function(id){ return prow(id, true); }).join('') || '<div class="ld mono">NO LINEUP SUBMITTED FOR WEEK ' + S.week + ' YET</div>') + '</article>' +
       '<article class="card"><div class="bar mono"><span>BENCH</span><span>PICK ONE TO START</span></div>' + (bn.map(function(id){ return prow(id, false); }).join('') || '<div class="ld mono">BENCH IS EMPTY</div>') + '</article></div>' +
       '<div class="savebar"><div class="chips">' + chips + '</div><div class="sv">' + (v.bad.length ? '<span class="why">' + esc(v.bad[0]) + '</span>' : (S.dirty ? '<span class="why ok mono">UNSAVED CHANGES</span>' : '')) +
       '<button class="btn" type="button" id="save"' + (v.bad.length || !S.dirty ? ' disabled' : '') + '>SAVE LINEUP</button></div></div>';
