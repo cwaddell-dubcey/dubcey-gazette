@@ -3983,3 +3983,5 @@ button.pkt2:disabled{opacity:.5;cursor:wait}
 .bkbox:hover{color:#c8282d}
 .hpos.hpos4.hpos2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
 @media (max-width:700px){.hpos.hpos4.hpos2{grid-template-columns:1fr}}
+.bkch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bkch .bkres{padding:7px 10px;font-size:9px}

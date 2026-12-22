@@ -13,7 +13,7 @@
   function sh(id){ return esc((D.SHORT[id] || D.NAME[id] || '').toUpperCase()); }
   function skew(){ var K = S.B && S.B.clock; return K && K.now ? K.now - K._at : 0; }
   function nowS(){ return Date.now() + skew(); }
-  function rdOf(K){ return K.sf && (K.sf.on || K.sf.done || K.sf.started) ? 'sf' : 'r1'; }
+  function rdOf(K){ return K.sf && K.sf.line ? 'sf' : 'r1'; }
   // the seed shown on the card: champs 1–3 by seed; in the semis, the unpicked pair are 4–5
   function sd(id){ var B = S.B, i = B.seeds.indexOf(id); if(i < 3) return i + 1; var u = B.unpicked.indexOf(id); return u > -1 && B.weeks && S.round === 'sf' ? 4 + u : i + 1; }
   function clockHTML(){
@@ -30,7 +30,8 @@
       return h + '<div class="pkwait"><div class="pkbig mono">THE BRACKET IS SET</div><div class="pksub mono">SEMIFINAL PICK OPENS ' + esc(DAYF.format(new Date(K.open.sf)).toUpperCase()) + ' · ' + tm(K.open.sf) + '</div><button type="button" class="btn" data-pkcard="set">◩ GROUP-CHAT CARD</button></div></section>';
     }
     if(!R.started && !R.on && !R.done){
-      h += '<div class="pkwait"><div class="pkbig mono">' + (rd === 'sf' ? 'THE SEMIFINAL PICK OPENS' : 'PICKS OPEN') + '</div><div class="pkwhen">' + esc(DAYF.format(new Date(open))) + ' · ' + tm(open) + '</div><div class="pkcd mono" data-cd="' + open + '">' + dur(open - now) + '</div><div class="pksub mono">' + sh(R.line[0]) + ' (' + sd(R.line[0]) + ' SEED) PICKS FIRST</div></div>';
+      h += '<div class="pkwait"><div class="pkbig mono">' + (rd === 'sf' ? 'THE SEMIFINAL PICK OPENS' : 'PICKS OPEN') + '</div><div class="pkwhen">' + esc(DAYF.format(new Date(open))) + ' · ' + tm(open) + '</div><div class="pkcd mono" data-cd="' + open + '">' + dur(open - now) + '</div><div class="pksub mono">' + sh(R.line[0]) + ' (' + sd(R.line[0]) + ' SEED) PICKS FIRST</div>' + (rd === 'sf' ? '<button type="button" class="btn" data-pkcard="res0">◩ ROUND 1 RESULTS CARD</button>' : '') + '</div>';
+      if(rd === 'sf') h += '<div class="pkk2 mono">' + sh(R.line[0]) + ' CAN PICK</div><div class="pkav">' + R.pool.filter(function(x){ return x !== R.line[0]; }).map(function(x){ return '<div class="pkt2"><span class="bksd">' + sd(x) + '</span><img src="' + helm(x) + '" alt=""><span><b>' + esc(D.NAME[x]) + '</b><i class="mono">' + D.recStr(B.rec[x]) + ' · ' + D.ptsC(B.rec[x] ? B.rec[x].pf : 0) + ' PF</i></span></div>'; }).join('') + '</div>';
       return h + (boss ? '<div class="pkadm mono"><button type="button" class="btn ghost2" data-pk="start" data-rd="' + rd + '">START THE CLOCK NOW</button></div>' : '') + '</section>';
     }
     if(R.on){
@@ -123,13 +124,57 @@
       return cv;
     });
   }
+  // a finished round's scores: k = 0 Round 1, 1 semifinals, 2 the Dubcey Bowl + third place
+  function roundGames(k){ var B = S.B; return k === 0 ? B.R1 : k === 1 ? B.SF : [B.FN, B.TP]; }
+  function roundDone(k){ return roundGames(k).every(function(g){ return g.win && g.sa != null; }); }
+  function resBtn(k){ return roundDone(k) ? '<button type="button" class="btn bkres" data-pkcard="res' + k + '">◩ RESULTS CARD</button>' : ''; }
+  function makeResults(k){
+    var B = S.B, K = B.clock, G = roundGames(k), n = G.length;
+    return Promise.all([fonts(), img('h/logo.webp')].concat([].concat.apply([], G.map(function(g){ return [img(helm(g.a)), img(helm(g.b))]; })))).then(function(L){
+      var I = L.slice(2), Wd = 1080, Ht = 1350, cv = document.createElement('canvas'); cv.width = Wd; cv.height = Ht; var c = cv.getContext('2d');
+      frame(c, Wd, Ht);
+      if(L[1]) c.drawImage(L[1], Wd / 2 - 52, 68, 104, 104 * L[1].height / L[1].width);
+      c.fillStyle = '#E0A72B'; c.font = '700 24px "Courier Prime"'; spaced(c, D.bowl().toUpperCase() + ' PLAYOFFS · WEEK ' + B.weeks[k], Wd / 2, 226, 5, 'center');
+      var hd = k === 0 ? 'ROUND 1 RESULTS' : k === 1 ? 'SEMIFINAL RESULTS' : 'CHAMPIONS';
+      c.fillStyle = '#F7EFDB'; c.textAlign = 'center'; fit(c, hd, '400 #px "Alfa Slab One"', 92, 920); c.fillText(hd, Wd / 2, 318);
+      var sub = k === 0 ? 'Four teams left' : k === 1 ? 'On to ' + D.bowl() : D.NAME[B.champ];
+      c.fillStyle = '#E0A72B'; fit(c, sub, '400 #px Shrikhand', 48, 900); c.fillText(sub, Wd / 2, 378);
+      var top = 412, foot = 1120, gh = n === 4 ? 172 : 340, bh = gh - 16;
+      G.forEach(function(g, i){
+        var y = top + i * gh, x0 = 66, w = Wd - 132, mid = y + bh / 2, hw = n === 4 ? 148 : 188, aw = g.win === g.a;
+        c.fillStyle = 'rgba(13,31,56,.62)'; c.fillRect(x0, y, w, bh);
+        c.fillStyle = 'rgba(224,167,43,.16)'; c.fillRect(aw ? x0 : Wd / 2, y, w / 2, bh); c.fillStyle = '#E0A72B'; c.fillRect(aw ? x0 : x0 + w - 8, y, 8, bh);
+        c.strokeStyle = '#2C4C78'; c.lineWidth = 2; c.strokeRect(x0, y, w, bh);
+        [[g.a, g.sa, -1], [g.b, g.sb, 1]].forEach(function(t, s){
+          var won = g.win === t[0], hx = Wd / 2 + t[2] * (w / 2 - 16 - hw / 2), tx = Wd / 2 + t[2] * (n === 4 ? 168 : 170);
+          c.save(); c.globalAlpha = won ? 1 : .5; helmAt(c, I[i * 2 + s], hx, mid, hw, s === 1); c.restore();
+          c.textAlign = 'center'; var nm = D.SHORT[t[0]] || D.NAME[t[0]];
+          c.fillStyle = won ? '#F7EFDB' : '#9FB4CC'; fit(c, nm, '700 #px "Zilla Slab"', n === 4 ? 34 : 44, 210); c.fillText(nm, tx, mid - (n === 4 ? 26 : 40));
+          c.fillStyle = won ? '#E0A72B' : '#9FB4CC'; fit(c, D.pts(t[1]), '400 #px "Alfa Slab One"', n === 4 ? 50 : 68, 215); c.fillText(D.pts(t[1]), tx, mid + (n === 4 ? 26 : 34));
+          c.font = '700 17px "Courier Prime"'; c.fillStyle = won ? '#E0A72B' : '#9FB4CC'; spaced(c, sd(t[0]) + ' SEED' + (won ? ' · ' + (k === 2 ? (i ? '3RD PLACE' : 'CHAMPIONS') : 'ADVANCES') : ''), tx, mid + (n === 4 ? 56 : 76), .5, 'center');
+        });
+        c.fillStyle = '#F7EFDB'; c.font = '700 20px "Courier Prime"'; c.textAlign = 'center'; c.fillText('VS', Wd / 2, mid + 6);
+      });
+      // what happens next
+      var l1 = '', l2 = '', l3 = '', R = K && K.sf;
+      if(k === 0 && R && R.line && !R.done){ var on = R.on || R.line[0]; l1 = 'ON THE CLOCK: ' + (D.NAME[on] || '').toUpperCase();
+        l2 = (R.on ? 'PICK BY ' + tm(R.deadline) : 'PICKS OPEN ' + DAYF.format(new Date(K.open.sf)).split(',')[0].toUpperCase() + ' ' + tm(K.open.sf)) + ' · ' + K.clockH + '-HOUR CLOCK';
+        var opts = R.pool.filter(function(x){ return x !== on; }).map(function(x){ return D.SHORT[x] || D.NAME[x]; }); l3 = 'Picks from ' + opts.slice(0, -1).join(', ') + ' or ' + opts[opts.length - 1]; }
+      else if(k === 0 && B.SF[0].b){ l1 = 'SEMIFINALS · WEEK ' + B.weeks[1]; l2 = B.SF.map(function(g){ return (D.SHORT[g.a] + ' VS ' + D.SHORT[g.b]).toUpperCase(); }).join(' · '); }
+      else if(k === 1){ l1 = D.bowl().toUpperCase() + ' · WEEK ' + B.weeks[2]; l2 = ((D.SHORT[B.FN.a] || '') + ' VS ' + (D.SHORT[B.FN.b] || '')).toUpperCase(); }
+      if(l1){ c.fillStyle = '#c8282d'; c.fillRect(66, foot, Wd - 132, 132); c.fillStyle = '#F7EFDB'; c.textAlign = 'center'; fit(c, l1, '400 #px "Alfa Slab One"', 36, 890); c.fillText(l1, Wd / 2, foot + (l3 ? 45 : 56));
+        c.font = '700 22px "Courier Prime"'; spaced(c, l2, Wd / 2, foot + (l3 ? 79 : 96), 2, 'center'); if(l3){ fit(c, l3, '700 #px "Zilla Slab"', 26, 890); c.fillText(l3, Wd / 2, foot + 113); } }
+      c.fillStyle = '#E0A72B'; c.font = '700 22px "Courier Prime"'; spaced(c, 'DUBCEY.PARTY/BRACKET', Wd / 2, Ht - 60, 6, 'center');
+      return cv;
+    });
+  }
   function showCard(kind){
     var m = $('pkm'); if(!m){ m = document.createElement('div'); m.id = 'pkm'; m.className = 'pkm'; document.body.appendChild(m); }
     m.innerHTML = '<div class="pkmb"><div class="bar mono"><span>GROUP-CHAT CARD</span><button type="button" class="pkx" data-pkx>✕</button></div><div class="pkmi mono">DRAWING…</div><div class="pkma"></div></div>'; m.hidden = false;
-    makeCard(kind).then(function(cv){
+    (/^res/.test(kind) ? makeResults(+kind.slice(3)) : makeCard(kind)).then(function(cv){
       var blobP = new Promise(function(res){ cv.toBlob(res, 'image/png'); });
       m.querySelector('.pkmi').innerHTML = ''; var im = new Image(); im.src = cv.toDataURL('image/png'); im.alt = 'Matchup card'; m.querySelector('.pkmi').appendChild(im);
-      var fn = 'dubcey-' + (kind === 'set' ? 'bracket-set' : 'pick') + '.png', share = navigator.canShare && navigator.canShare({ files:[new File([new Blob(['x'], { type:'image/png' })], fn, { type:'image/png' })] });
+      var fn = 'dubcey-' + (/^res/.test(kind) ? 'results-week-' + S.B.weeks[+kind.slice(3)] : kind === 'set' ? 'bracket-set' : 'pick') + '.png', share = navigator.canShare && navigator.canShare({ files:[new File([new Blob(['x'], { type:'image/png' })], fn, { type:'image/png' })] });
       m.querySelector('.pkma').innerHTML = (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write ? '<button type="button" class="btn" data-pkcopy>COPY IMAGE</button>' : '') + (share ? '<button type="button" class="btn" data-pkshare>SHARE…</button>' : '') + '<a class="btn ghost2" download="' + fn + '" href="' + im.src + '">DOWNLOAD</a>';
       S.card = { blobP:blobP, fn:fn };
     });
@@ -190,9 +235,9 @@
       (boss && (B.picks.length || B.raw.sf) ? '<div class="bkpool mono"><button type="button" class="btn ghost2" data-reset>UNDO THE LAST PICK</button></div>' : '') + '</section>'; }
     // the bracket
     var unl = B.picks.length === 3 ? null : ['UNPICKED', 'UNPICKED'];
-    h += '<section class="bkbr"><div class="bkcol"><div class="bkch mono">ROUND 1 · WEEK ' + W[0] + '</div>' + B.R1.map(function(g, i){ return game(g, i < 3 ? (i + 1) + ' SEED’S PICK' : 'THE TWO NOBODY PICKED', i < 3 ? [null, B.ffIn.length < 2 ? 'TBD' : 'PICK ' + (i + 1)] : unl); }).join('') + '</div>' +
-      '<div class="bkcol bksf"><div class="bkch mono">SEMIFINALS · WEEK ' + W[1] + '</div>' + game(B.SF[0], 'HIGHEST SEED’S PICK', ['TOP SEED LEFT', 'ITS PICK']) + game(B.SF[1], 'THE OTHER TWO') + '</div>' +
-      '<div class="bkcol bkfn"><div class="bkch mono">' + esc(D.bowl().toUpperCase()) + ' · WEEK ' + W[2] + '</div>' + game(B.FN, 'THE TITLE GAME', ['SEMIFINAL WINNER', 'SEMIFINAL WINNER']) +
+    h += '<section class="bkbr"><div class="bkcol"><div class="bkch mono">ROUND 1 · WEEK ' + W[0] + resBtn(0) + '</div>' + B.R1.map(function(g, i){ return game(g, i < 3 ? (i + 1) + ' SEED’S PICK' : 'THE TWO NOBODY PICKED', i < 3 ? [null, B.ffIn.length < 2 ? 'TBD' : 'PICK ' + (i + 1)] : unl); }).join('') + '</div>' +
+      '<div class="bkcol bksf"><div class="bkch mono">SEMIFINALS · WEEK ' + W[1] + resBtn(1) + '</div>' + game(B.SF[0], 'HIGHEST SEED’S PICK', ['TOP SEED LEFT', 'ITS PICK']) + game(B.SF[1], 'THE OTHER TWO') + '</div>' +
+      '<div class="bkcol bkfn"><div class="bkch mono">' + esc(D.bowl().toUpperCase()) + ' · WEEK ' + W[2] + resBtn(2) + '</div>' + game(B.FN, 'THE TITLE GAME', ['SEMIFINAL WINNER', 'SEMIFINAL WINNER']) +
       '<div class="bkcup">' + (B.champ ? '<img src="' + helm(B.champ) + '" alt=""><b>' + esc(D.NAME[B.champ]) + '</b><i class="mono">' + esc(D.bowl().toUpperCase()) + ' CHAMPIONS</i>' : '<img class="bklogo" src="h/logo.webp" alt="Dubcey"><b>' + esc(D.bowl()) + '</b><i class="mono">WEEK ' + W[2] + '</i>') + '</div>' +
       '<div class="bkch mono bk3h">THIRD PLACE · WEEK ' + W[2] + '</div>' + game(B.TP, 'THE SEMIFINAL LOSERS<span class="dcm"> · PLAYING FOR A SHARE OF THE POOL</span>', ['SEMIFINAL LOSER', 'SEMIFINAL LOSER']) + '</div></section>';
     h += '<div class="bknote mono">DIVISION CHAMPIONS PICK THEIR FIRST-ROUND OPPONENTS IN SEED ORDER. THE TWO UNPICKED TEAMS PLAY EACH OTHER AND BECOME SEEDS 4–5. IN THE SEMIFINALS THE HIGHEST SEED LEFT PICKS AGAIN. THE SEMIFINAL WINNERS PLAY FOR THE ' + esc(D.bowl().toUpperCase()) + ' TITLE AND THE LOSERS PLAY FOR THIRD PLACE. TIES GO TO MORE BENCH POINTS. <a href="' + D.href('rules') + '#a-playoffs">FULL RULES →</a></div>';
