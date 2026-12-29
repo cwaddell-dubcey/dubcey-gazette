@@ -1,111 +1,95 @@
 {
- "week": 15,
+ "week": 16,
  "data": {
   "dispatch": [
    {
-    "kick": "Week 15 · Wrong",
-    "id": "0002",
-    "head": "720 had five teams to choose from and picked the one that ended its season",
-    "dek": "720 won 10 games. It won RumpleMinze, the No. 1 seed and the points title. The prize for all that was one decision, and 720 gave it 47 seconds. It picked BMB, the 8 seed, a 6-7 team that needed a 50-point head start just to get in. BMB won 719.75–662.25. The Scallywags were sitting right there. They scored 394.25, and they stayed on the board for two and a half hours after 720 made its pick. Last week this publication gave 720 an award for Fastest Pick. We would like it back. Thirteen weeks of work, 47 seconds of thought, zero playoff wins."
-   },
-   {
-    "kick": "Week 15 · Upset",
-    "id": "0011",
-    "head": "BMB sends its regards",
-    "dek": "Tetairoa McMillan scored 203.25. Malik Nabers had 95.5 and Luther Burden 94. BMB started Kedon Slovis, a Wednesday pickup, for 19.25, and still beat the No. 1 seed by 57.5. 720 might have looked this team up. The franchise has four titles, the most recent in 2021, and it now leads 720 12-9 all-time. It takes less than 47 seconds to check. BMB got in as the last team in the field and is one win from Dubcey Bowl XXVI."
-   },
-   {
-    "kick": "Week 15 · Monday Night",
-    "id": "0004",
-    "head": "The Wet Bandits trail by 28.5, then get 148 on Monday night",
-    "dek": "Wad of Hell finished Sunday ahead 692.75–664.25 with nobody left to play. The Wet Bandits had two. Kenneth Walker III scored 110.25 and Patrick Mahomes 37.75, and it ended 812.25–692.75, the high score of the week. Caleb Williams had already scored 200. Fernando Mendoza scored 146 on the bench. Nobody wanted to pick the Wet Bandits last week, and it turns out nobody was wrong. It ends a five-game losing streak against Wad of Hell, which started Drake London ($37) for 0."
-   },
-   {
-    "kick": "Week 15 · $650",
-    "id": "0012",
-    "head": "The Diamond Dogs spend their last $650 on a running back Bloodfeast had cut",
-    "dek": "Bloodfeast dropped Sean Tucker on December 10. Six days later the Diamond Dogs bid every FAAB dollar they had, $650, to get him. He scored 96.5. Bryce Young ($4) scored 169.5, Bo Nix 121.5 and Ja'Marr Chase 115.75, and the Diamond Dogs beat the Scallywags 724.75–394.25. They would have won without Tucker, by 234. They took 90 minutes to make their pick last week and picked the lowest-scoring team in the round. Some teams use the clock."
-   },
-   {
-    "kick": "Week 15 · Dethroned",
-    "id": "0003",
-    "head": "The champions start the wrong quarterback three weeks in a row and go home",
-    "dek": "Week 13: Jayden Daniels started for 2 and Kirk Cousins scored 152.5 on the bench. Week 14: Cousins started for 36 and Daniels scored 77.25 on the bench. Week 15: Daniels started for 78.5 and Cousins scored 107 on the bench. The Ligers lost to Trash 778–685. They also spent $501 on Raheim Sanders, who scored 49.5. The cruel part is the perfect lineup: 771.5, which still loses by 6.5. The 2023 and 2025 champions won't repeat."
-   },
-   {
-    "kick": "Week 16 · Semifinals",
+    "kick": "Dubcey Bowl XXVI",
     "id": "0005",
-    "head": "Trash is the top seed left, and Trash is on the clock",
-    "dek": "Dak Prescott scored 134.25, and Brock Purdy and Christian McCaffrey had 129.25 each. Trash has won six straight, counting Week 14, and it has already beaten all three teams it can pick from: BMB by 564.5 in Week 2, the Wet Bandits by 142 in Week 5 and the Diamond Dogs by 259.25 in Week 11. The pick opens Tuesday at 9 a.m. ET with four hours on the clock. Trash took 65 minutes last time and won. 720 took 47 seconds. Trash may use that information however it likes."
+    "head": "Trash and the Diamond Dogs play for all of it",
+    "dek": "Two division champions are left, and everyone who picked wrong is gone. Trash is 10-3 with seven straight wins. The Diamond Dogs are 7-6 with four straight, and they've scored 173.25 more than Trash in these playoffs. Trash won the Week 11 meeting 788–528.75 and leads the series 11-9. The projection is Trash by 47, 763.1 to 716.1. It starts Thursday at 8:15 p.m. ET and could last until Monday night. Trash has one title, in 2022. The Diamond Dogs have two, and neither came under this name."
+   },
+   {
+    "kick": "Week 16 · Survived",
+    "id": "0011",
+    "head": "Trash scores 448 and wins, because BMB benched the man it cut Saquon Barkley for",
+    "dek": "On Wednesday BMB dropped Saquon Barkley, a $45 running back, to add Tank Bigsby. On game day it sat Bigsby and started Brian Robinson. Robinson scored 16.75. Bigsby scored 50.5. BMB lost by 18.75, and that one switch wins it, 463–448. Trash took an hour and 43 minutes to pick BMB, which looked careful until it scored its second-lowest total of the season. Dak Prescott had 113.75. Brock Purdy had 23.5. BMB plays for third."
+   },
+   {
+    "kick": "Week 16 · Told You",
+    "id": "0012",
+    "head": "The Diamond Dogs finally start Sam Darnold. Bo Nix scores 103.75 on the bench",
+    "dek": "In Week 13 this publication told the Diamond Dogs to start Darnold. They started Nix. In Week 14 Darnold scored 158.5 on the bench. This week they started Darnold, who scored 64.75. We are done giving the Diamond Dogs advice, and they don't need it. They won 674.5–390.25 anyway. Jaxon Smith-Njigba scored 116.25, D'Andre Swift 94.25 and Sean Tucker 90.5. That's 187 points in two playoff games from a player Bloodfeast cut."
+   },
+   {
+    "kick": "Week 16 · Left Behind",
+    "id": "0004",
+    "head": "The best player of the week cost $1 and sat on the Wet Bandits' bench",
+    "dek": "Caleb Douglas scored 160, more than anyone who started in either semifinal. He cost $1. The Wet Bandits left him on the bench and scored 390.25, their lowest total since Week 5. They also started Caleb Williams for 43 while Patrick Mahomes scored 79, the third straight week they had the wrong quarterback in. The perfect lineup was 574, which still loses by 100.5, so nobody has to feel too bad about it. Except about the 160."
+   },
+   {
+    "kick": "Dubcey Bowl XXVI · History",
+    "id": "0012",
+    "head": "One of these teams has done this before, under several other names",
+    "dek": "The Diamond Dogs' franchise won it all in 2003 as 10.5 Inch and in 2017 as Bad Hombres, and lost the 2016 final by 9.5 as Pick A Switch. It has never won as the Diamond Dogs. Trash won in 2022 and is playing for its second. These two have met twice in the postseason. Trash's side won in 2013 and the Diamond Dogs' side won in 2019, by 26.5. The tiebreaker is Dubcey Bowl XXVI."
+   },
+   {
+    "kick": "Week 17 · Third Place",
+    "id": "0004",
+    "head": "BMB and the Wet Bandits play for third, and one of them has to care",
+    "dek": "The Wet Bandits won in Week 1, 869.75–669.5, and lead the series 7-6. They're projected 702.8 to 575.6. The Wet Bandits need to find room for Caleb Douglas. BMB needs to find Tank Bigsby. Between them they left 253 points on the bench in the semifinals. For BMB, that was the difference between this game and the other one."
    }
   ],
   "takes": {
-   "0001": "Didn't play, still made the Diamond Dogs' week. Bloodfeast cut Sean Tucker on December 10 to add Tyrone Tracy, then cut Tracy three days later. Tucker went for $650 the next Wednesday and scored 96.5 in a playoff win. Bloodfeast has $4 of FAAB and nobody to show for it.",
-   "0002": "Gone. The No. 1 seed, the points champion, 10-3, out in the first round to an opponent it chose. 662.25 beats exactly one of the five teams 720 could have picked, and 720 didn't pick that one. The perfect lineup was 687, which also loses to BMB. Jahmyr Gibbs scored 155.75 and Tony Pollard 107.75, and they deserved better management. CeeDee Lamb ($33) scored 15.75. Shedeur Sanders scored 33. No title since 2015, and next year there's a new rule of thumb for the top seed: whatever 720 would do, take a minute.",
-   "0003": "685 and out. Josh Allen scored 173.5 and Chuba Hubbard 107.5. Jonathan Taylor ($37) scored 30.5 and Amon-Ra St. Brown 25.5. Kirk Cousins scored 107 on the bench, Kyle Pitts 67.75 and Seth McGowan ($1) 52.5. It was the third straight week the better quarterback sat. Champions in 2023 and 2025, so see you in 2027.",
-   "0004": "812.25, the best score of the round, and it left 145.5 on the bench. Caleb Williams scored 200, Kenneth Walker III 110.25 and Tee Higgins 97. Fernando Mendoza scored 146 on the bench while Patrick Mahomes started for 37.75. It's the second straight week the Wet Bandits started the wrong one of those two. Into the semifinals as the 4 seed.",
-   "0005": "778, six straight wins, and the highest seed left. Dak Prescott scored 134.25, Brock Purdy 129.25, Christian McCaffrey 129.25 and Chris Olave 103. Ladd McConkey started for 14.75 while Marvin Harrison Jr. scored 68.5 on the bench. Trash picked the defending champions on purpose and beat them by 93. That's how a pick is supposed to go.",
-   "0006": "Idle. No moves and no lineup. Nuts finished 2-11 and will watch the semifinals with 40 lottery balls before trades. 720 starts with 20.",
-   "0007": "394.25, the lowest score of the round, and the six-game winning streak is over. Rhamondre Stevenson scored 72.75 and nobody else reached 65. Justin Herbert scored 122.75 on the bench a week after scoring 171.5 there. Jared Goff started for 41.25. The perfect lineup, 520.5, loses by 204.25. The Scallywags were the easiest game on the board. 720 had first choice.",
-   "0008": "692.75, up 28.5 with nobody left to play, and out by 119.5. Jordan Love scored 142.25, Blake Corum 128.25 and Khalil Shakir ($2) 127.5. Drake London ($37) started and scored 0, and Jalen Coker had 13.5. Antonio Williams scored 59.5 on the bench. The perfect lineup, 770.75, still loses by 41.5. Nobody picked Wad of Hell, and it would have beaten 720.",
-   "0009": "Idle, and still owed an explanation for Week 14. Viva finished 6-7, lost the Free-For-All with 165.25 on the bench and has $409 of FAAB it can't take to next year. BMB got the spot Viva wanted and used it to knock out the No. 1 seed.",
-   "0010": "Idle since the Free-For-All didn't invite them. Prestige finished 2-11 and is headed for the Rookie Lottery with 40 balls before trades. The good news is that nobody can bench Ted Hurst for 106.25 again until September.",
-   "0011": "719.75 and the upset of the year. Tetairoa McMillan scored 203.25, Malik Nabers 95.5 and Luther Burden 94. Saquon Barkley ($45) scored 32.75 and Kedon Slovis 19.25, and it didn't matter. BMB lost to 720 by 362.75 in Week 12 and beat them by 57.5 when it counted. Thirteen weeks at 6-7, one head start, one very confident opponent.",
-   "0012": "724.75 and a 330.5-point win, the biggest of the round. Bryce Young ($4) scored 169.5, Bo Nix 121.5, Ja'Marr Chase 115.75 and Sean Tucker 96.5. Jakobi Meyers started for 0 and Jacory Croskey-Merritt for 7, while Harold Fannin scored 85.5 on the bench. The perfect lineup was 840. Three straight wins, and FAAB is now $0."
+   "0001": "Season over at 3-10, but its influence lives on. Sean Tucker, cut on December 10, has scored 187 in two playoff games for the Diamond Dogs. If they win Dubcey Bowl XXVI, Bloodfeast should get a helmet sticker. Bloodfeast lost to both finalists this year, in Weeks 7 and 8.",
+   "0002": "BMB, the team 720 chose and lost to, followed it up with 429.25. An average 720 week this season was 692, which would have won either semifinal. Instead 720 watched from home for the second straight Monday. It beat Trash in Week 8 and lost to the Diamond Dogs in Week 7. It has now had two weeks to think about a decision it gave 47 seconds.",
+   "0003": "Still the champions until Monday night. The Ligers won last year's final 528–526.75 and are the only team that beat both of this year's finalists, Trash in Week 1 and the Diamond Dogs in Week 5. That and $499 of leftover FAAB gets them nothing.",
+   "0004": "390.25, the lowest score of the semifinals. Kenneth Walker III scored 69.5 and Fernando Mendoza 68.25, Caleb Williams had 43, and nobody else reached 40. Caleb Douglas scored 160 on the bench. One week after 812.25, the Wet Bandits lost by 284.25. They play BMB for third and are projected to win by 127.2.",
+   "0005": "448, and into the Dubcey Bowl. Dak Prescott scored 113.75 and Chris Olave 84.25. Christian McCaffrey ($52) had 30.25, Brock Purdy 23.5 and Tre Tucker 6. Marvin Harrison Jr. scored 74.5 on the bench and Jahan Dotson, a Christmas Eve pickup, 57.75. Only three teams have beaten Trash all year: the Ligers, 720 and the Scallywags. Trash has beaten the Diamond Dogs already, by 259.25.",
+   "0006": "2-11, and one of the two was against the Diamond Dogs. Nuts beat them in Week 1, back when anything was possible. That's a win over a Dubcey Bowl finalist, and nobody can take it away. Nuts will be at the Rookie Lottery with 40 balls before trades.",
+   "0007": "One of three teams to beat Trash this season, in Week 9. Lost to the Diamond Dogs twice, in Week 2 and in the first round. The Scallywags finish with $619 of FAAB, and none of it carries over.",
+   "0008": "Beat the Diamond Dogs in Week 12 and gave up 951.5 to Trash in Week 10, the best score of the regular season. Wad of Hell's 692.75 in the first round would have won either semifinal. It lost in the only week that counted.",
+   "0009": "Beat the Diamond Dogs in Week 4, then lost the division to them in Week 13. Viva has watched the team that took the Malört from it reach the title game. $409 of FAAB unspent.",
+   "0010": "Lost to both finalists, the Diamond Dogs in Week 10 and Trash in Week 12, so Prestige can say it was knocked down by the best. Also by most of the others. 2-11, 40 lottery balls before trades.",
+   "0011": "429.25, 18.75 short of the title game. Tetairoa McMillan scored 87.75 and Anthony Richardson 87.25. Parker Washington started for 3, Luther Burden for 16.5 and Brian Robinson for 16.75. Tank Bigsby scored 50.5 on the bench, and Tyrone Tracy and Dylan Sampson had 27.5 each. The perfect lineup, 498.5, wins by 50.5. BMB knocked out the No. 1 seed and came within one running back of the Dubcey Bowl.",
+   "0012": "674.5, a 284.25-point win, and the Dubcey Bowl. Jaxon Smith-Njigba scored 116.25, D'Andre Swift 94.25 and Sean Tucker 90.5. Bo Nix scored 103.75 and Jacory Croskey-Merritt 99.5 on the bench. The perfect lineup was 779.25. The Diamond Dogs have won their two playoff games by a combined 614.75."
   },
   "awards": {
    "Team of the Week": {
-    "id": "0004",
-    "text": "812.25, the best of the round, with 148 of it on Monday night to erase a 28.5-point deficit."
+    "id": "0012",
+    "text": "674.5 in a semifinal and a 284.25-point win, with 203.25 on the bench from two players."
    },
-   "Worst Pick of the Year": {
-    "id": "0002",
-    "text": "Five options, 47 seconds, one season. 662.25 loses to four of the five teams on the board."
+   "Bench of the Year": {
+    "id": "0004",
+    "text": "Caleb Douglas: $1, 160 points, zero of them counted."
    },
    "Biggest Bust": {
-    "id": "0007",
-    "text": "394.25 in a playoff game, with Justin Herbert scoring 122.75 on the bench."
+    "id": "0011",
+    "text": "Cut Saquon Barkley for Tank Bigsby, benched Bigsby, lost by 18.75. Bigsby outscored his replacement by 33.75."
    },
-   "Pickup of the Week": {
-    "id": "0012",
-    "text": "Sean Tucker: free on December 10, $650 on December 16, 96.5 points in a playoff win."
+   "Luckiest Win": {
+    "id": "0005",
+    "text": "448 points in a semifinal, and it was enough by 18.75."
    }
   }
  },
  "threads": [
-  "Week 15 Round 1: BMB (8) 719.75 over E720 (1) 662.25; FBT (2) 778 over Ligers (6) 685; DD (3) 724.75 over Scally (7) 394.25; WB (4) 812.25 over Wad (5) 692.75 (trailed 664.25-692.75 before Monday; Walker 110.25 + Mahomes 37.75).",
-  "Running joke: E720 picked BMB in 47 seconds and lost. 662.25 beats only the Scallywags (394.25) of the five teams it could have picked. E720: no title since 2015.",
-  "Semifinals Week 16: FBT is the top seed left, picks Tue Dec 22 9 AM ET from DD (3), WB (4), BMB (8). 2026 meetings: FBT beat BMB 881.25-316.75 (Wk 2), WB 496.75-354.75 (Wk 5), DD 788-528.75 (Wk 11). WB beat BMB 869.75-669.5 (Wk 1); DD beat BMB 679-413 (Wk 3) and 696.5-513.25 (Wk 9); WB beat DD 509.5-486.5 (Wk 6).",
-  "Series entering Week 16: FBT-DD 11-9 FBT; FBT-WB 7-4 WB; FBT-BMB 15-9 FBT; DD-WB 7-6 DD; BMB-DD 14-13 BMB; WB-BMB 7-6 WB. After Week 15: BMB leads E720 12-9, Ligers lead FBT 14-11, DD leads Scally 3-2, Wad leads WB 8-6.",
-  "Week 16 site projections (Dec 22): FBT 734.4, DD 724.0, WB 690.5, BMB 667.5.",
-  "QB trouble: Ligers sat the better QB three straight weeks (Wks 13-15). WB started Mahomes over Mendoza (37.75 vs 146) after doing the reverse in Wk 14. Scally benched Herbert for 171.5 and 122.75.",
-  "FAAB: DD spent $650 on Sean Tucker (now $0); Ligers $501 on Raheim Sanders (49.5); WB $114 left, BMB $61, FBT $0."
+  "Dubcey Bowl XXVI (Week 17, starts Thu Dec 31 8:15 PM ET, last game Mon Jan 4): FBT (2) vs DD (3). Series FBT 11-9; 2026 Wk 11 FBT 788-528.75. Postseason meetings: 2013 Wk 14 FBT side 647.5-469.75, 2019 Wk 16 DD side 509.5-483. Projection FBT 763.1, DD 716.1.",
+  "Titles: FBT 2022. DD franchise 2003 (10.5 Inch) and 2017 (Bad Hombres); lost the 2016 final by 9.5 (Pick A Switch).",
+  "Third place: BMB (8) vs WB (4). WB won Wk 1 869.75-669.5, series WB 7-6. Projection WB 702.8, BMB 575.6.",
+  "Semis: FBT 448, BMB 429.25; DD 674.5, WB 390.25. FBT picked BMB after 1 hr 43 min on the clock.",
+  "Sean Tucker: cut by Bloodfeast Dec 10, $650 to DD Dec 16, 96.5 + 90.5 = 187 in two playoff games.",
+  "BMB cut Saquon Barkley for Tank Bigsby, started Brian Robinson (16.75) over Bigsby (50.5), lost by 18.75. WB benched Caleb Douglas ($1) for 160 and had the wrong QB for the third straight week.",
+  "Only the Ligers beat both finalists in 2026. Teams that beat FBT: Ligers, E720, Scally. Teams that beat DD: Nuts, Viva, Ligers, WB, FBT, Wad."
  ],
  "previews": {
-  "16": {
+  "17": {
    "0005-0012": {
-    "head": "Semifinal: two division champions, one spot in the Dubcey Bowl",
-    "text": "Trash (2 seed) against the Diamond Dogs (3 seed), the closest projection Trash could have: 734.4 to 724. Trash won in Week 11, 788–528.75, and leads the series 11-9. The last playoff meeting was in 2019, and the Diamond Dogs' franchise won it 509.5–483. Dak Prescott, Christian McCaffrey and James Cook against Bo Nix, D'Andre Swift and Breece Hall. Trash is out of FAAB. So are the Diamond Dogs."
+    "head": "Dubcey Bowl XXVI: Trash vs. the Diamond Dogs",
+    "text": "Trash (10-3, 2 seed) has won seven straight and leads this series 11-9, including 788–528.75 in Week 11. The Diamond Dogs (7-6, 3 seed) have won four straight and scored 1,399.25 in two playoff games to Trash's 1,226. MFL projections have Trash by 47, 763.1 to 716.1. Brock Purdy, Christian McCaffrey and James Cook against Bo Nix, D'Andre Swift and Breece Hall. The Diamond Dogs have three quarterbacks and a history of starting the other one. One game for the title."
    },
-   "0005-0004": {
-    "head": "Semifinal: Trash and the team that just scored 812.25",
-    "text": "The Wet Bandits had the best score of Round 1 and lead this series 7-4, but Trash won in Week 5, 496.75–354.75. They've never met in the playoffs. Projection: Trash 734.4, Wet Bandits 690.5. Dak Prescott, Christian McCaffrey and James Cook against Caleb Williams, Kenneth Walker III and Jonah Coleman. The Wet Bandits have picked the wrong quarterback two weeks running."
-   },
-   "0005-0011": {
-    "head": "Semifinal: BMB gets picked again",
-    "text": "The last team to pick BMB was 720, and 720 is at home. Trash won the Week 2 meeting 881.25–316.75, leads the series 15-9 and is projected 734.4 to 667.5. In the playoffs they've split four, and BMB's franchise won the two closest, by 9.5 in 2013 and 17.5 in 2017. Dak Prescott, Christian McCaffrey and James Cook against Anthony Richardson, Bhayshul Tuten and Saquon Barkley, plus Tetairoa McMillan, who just scored 203.25."
-   },
-   "0012-0004": {
-    "head": "Semifinal: the two nobody picked",
-    "text": "The Diamond Dogs lead this series 7-6, and the Wet Bandits won in Week 6 by 23, 509.5–486.5. The franchises have split two playoff meetings. Projection: Diamond Dogs 724, Wet Bandits 690.5. Bo Nix, D'Andre Swift and Breece Hall against Caleb Williams, Kenneth Walker III and Jonah Coleman. Both teams left more than 115 points on the bench last week and won anyway."
-   },
-   "0012-0011": {
-    "head": "Semifinal: the Diamond Dogs try to make it three",
-    "text": "The Diamond Dogs beat BMB twice this year, 679–413 and 696.5–513.25. BMB still leads the series 14-13. The franchises met once in the playoffs, in 2017, and the Diamond Dogs' side won. Projection: Diamond Dogs 724, BMB 667.5. Bo Nix, D'Andre Swift and Breece Hall against Anthony Richardson, Bhayshul Tuten and Saquon Barkley. 720 also beat BMB by a lot during the season. Ask 720 how that helped."
-   },
-   "0004-0011": {
-    "head": "Semifinal: the 4 seed and the 8 seed, just like everyone drew it up",
-    "text": "The Wet Bandits won in Week 1, 869.75–669.5, and lead the series 7-6. The franchises have split two playoff meetings. Projection: Wet Bandits 690.5, BMB 667.5, the closest of any possible semifinal with BMB in it. Caleb Williams, Kenneth Walker III and Jonah Coleman against Anthony Richardson, Bhayshul Tuten and Saquon Barkley. One of them plays for the title."
+   "0011-0004": {
+    "head": "Third place: last chance to use your bench",
+    "text": "The Wet Bandits won in Week 1, 869.75–669.5, and lead the series 7-6. They're projected 702.8 to 575.6. Caleb Williams, Kenneth Walker III and Jonah Coleman against Anthony Richardson, Bhayshul Tuten and Tyrone Tracy. Caleb Douglas scored 160 on the Wet Bandits' bench last week. Tank Bigsby scored 50.5 on BMB's."
    }
   }
  }

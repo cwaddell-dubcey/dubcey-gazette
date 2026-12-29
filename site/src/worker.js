@@ -39,7 +39,7 @@ const sameOrigin = (req, u) => { const o = req.headers.get('Origin'); return !o 
 const isCommish = (s, env) => !!(s && s.f && String(env.COMMISH || '').split(',').includes(s.f));
 const isClerk = (s, env) => !!(s && s.f && (String(env.CLERK || '').split(',').includes(s.f) || isCommish(s, env)));
 // one line per page for link previews
-const OG = { index: 'Scores, standings, the Dispatch and 26 years of Dubcey Fantasy Football history.', scores: 'Live scores and matchups for every Dubcey game this week.', standings: 'Dubcey standings, power rankings and playoff odds.', schedule: 'The Dubcey schedule, playoff picture and league calendar.', teams: 'Every Dubcey roster, salaries and keeper planning.', players: 'Free agents, top scorers, news and injuries.', wire: 'Every Dubcey add, drop, waiver bid and trade.', dispatch: 'The Dispatch: this week\u2019s Dubcey column.', history: 'Champions, head-to-head records, every roster since 2003 and the Dubcey record book.', rules: 'The official Dubcey bylaws and scoring.', finances: 'Dubcey dues, payouts and the penalty pool.', myteam: 'Set your Dubcey lineup, trades and waiver bids.', nfl: 'NFL scores and box scores, with Dubcey owners tagged.', ideas: 'The Dubcey Suggestion Box: bugs, fixes and the wish list.', clerk: 'The Dubcey Clerk\u2019s Office.', commish: 'The Dubcey Commish desk.', 'rfa-history': 'Every Dubcey restricted free agency since 2018: bids, shots, matches and flip-cup finishes.', bracket: 'The Dubcey playoff bracket: division champions, seeds and the road to the Week 17 championship.', vault: 'From the Vault: the original dubcey.com Flash intro.', rfa: 'Dubcey Restricted Free Agency: one player a day, blind bids, match or let him go.', clubhouse: 'The Dubcey Clubhouse: finances, bylaws, the lottery, the Pro Bowl and more.', probowl: 'The Dubcey Pro Bowl: three divisions, one Week 18 showdown.', helmets: 'The Dubcey Helmet Lab: design a helmet and add it to your team.', lottery: 'The Dubcey rookie lottery: the balls, the odds and the draw for the rookie draft order.' };
+const OG = { index: 'Scores, standings, the Dispatch and 26 years of Dubcey Fantasy Football history.', scores: 'Live scores and matchups for every Dubcey game this week.', standings: 'Dubcey standings, power rankings and playoff odds.', schedule: 'The Dubcey schedule, playoff picture and league calendar.', teams: 'Every Dubcey roster, salaries and keeper planning.', players: 'Free agents, top scorers, news and injuries.', wire: 'Every Dubcey add, drop, waiver bid and trade.', dispatch: 'The Dispatch: this week\u2019s Dubcey column.', history: 'Champions, head-to-head records, every roster since 2003 and the Dubcey record book.', rules: 'The official Dubcey bylaws and scoring.', finances: 'Dubcey dues, payouts and the penalty pool.', myteam: 'Set your Dubcey lineup, trades and waiver bids.', nfl: 'NFL scores and box scores, with Dubcey owners tagged.', ideas: 'The Dubcey Suggestion Box: bugs, fixes and the wish list.', clerk: 'The Dubcey Clerk\u2019s Office.', commish: 'The Dubcey Commish desk.', 'rfa-history': 'Every Dubcey restricted free agency since 2018: bids, shots, matches and flip-cup finishes.', bowl: 'The Dubcey Bowl: the matchup, the tale of the tape, everyone\u2019s picks and every champion since 2001.', bracket: 'The Dubcey playoff bracket: division champions, seeds and the road to the Week 17 championship.', vault: 'From the Vault: the original dubcey.com Flash intro.', rfa: 'Dubcey Restricted Free Agency: one player a day, blind bids, match or let him go.', clubhouse: 'The Dubcey Clubhouse: finances, bylaws, the lottery, the Pro Bowl and more.', probowl: 'The Dubcey Pro Bowl: three divisions, one Week 18 showdown.', helmets: 'The Dubcey Helmet Lab: design a helmet and add it to your team.', lottery: 'The Dubcey rookie lottery: the balls, the odds and the draw for the rookie draft order.' };
 const CONTENT = { clerk:1, column:1, teams:1, calendar:1, bylaws:1, popups:1, finance:1, stories:1, hits:1, pgfx:1, lottery:1, bracket:1 };
 // what a media ("press pass") member may write; everything else stays commissioner-only
 const MEDIA_OK = { column:1, stories:1, hits:1, pgfx:1 };
@@ -540,6 +540,26 @@ export default {
       if (!R.avail.includes(b.pick)) return json({ ok: false, error: 'That team isn’t available.' }, 400);
       st.log.push({ rd, by: R.on, pick: String(b.pick), at: now, who: s.f });
       return done();
+    }
+    // ---- Dubcey Bowl picks: every owner (and press pass) calls the title game, with an optional line of trash talk.
+    //      Closes at Week 17's first kickoff (Thursday 8:15 p.m. ET). KV bowl:<year> = { votes: { id: { pick, say, at, n } } } ----
+    if (p === '/data/bowl') {
+      const s = await session(req, env), kb = 'bowl:' + Y, closes = pkOpen(17) + (2 * 24 + 11.25) * 3600e3;
+      const press = isMedia(s) ? (await mediaList(env)).find(x => x.id === s.m && x.on !== false) : null, me = press ? 'm:' + press.id : s && s.f ? s.f : '';
+      let R = { votes: {} }; try { R = JSON.parse((env.DC && await env.DC.get(kb)) || 'null') || R; } catch (e) {}
+      const view = () => ({ ok: true, closes, me: press ? 'media' : me, votes: Object.keys(R.votes).map(k => ({ f: k.startsWith('m:') ? 'media' : k, n: R.votes[k].n || '', pick: R.votes[k].pick, say: R.votes[k].say || '', at: R.votes[k].at, mine: k === me })).sort((a, b) => a.at - b.at) });
+      if (req.method === 'GET') return json(view());
+      if (req.method !== 'POST' || !sameOrigin(req, u)) return json({ ok: false, error: 'Not allowed.' }, 403);
+      if (!me) return json({ ok: false, error: 'Sign in to make your pick.' }, 401);
+      if (!env.DC) return json({ ok: false, error: 'Storage not set up yet.' }, 500);
+      if (Date.now() >= closes) return json({ ok: false, error: 'Picks closed at kickoff.' }, 400);
+      const b = await req.json().catch(() => ({})), S = await pickState(env, ctx, Date.now()), G = (S.pub.sf && S.pub.sf.games) || [];
+      const W = G.length === 2 ? await pkPlayoffWeek(ctx, PK.sf, [].concat(...G)).catch(() => null) : null;
+      if (!W) return json({ ok: false, error: 'The matchup isn\u2019t set yet.' }, 400);
+      const fin = G.map(([a, c]) => W[a].s > W[c].s || (W[a].s === W[c].s && W[a].bench >= W[c].bench) ? a : c);
+      if (!fin.includes(b.pick)) return json({ ok: false, error: 'Pick one of the two teams in the game.' }, 400);
+      R.votes[me] = { pick: b.pick, say: String(b.say || '').replace(/\s+/g, ' ').trim().slice(0, 120), at: Date.now(), ...(press ? { n: press.name } : {}) };
+      await env.DC.put(kb, JSON.stringify(R)); return json(view());
     }
     if (p === '/data/probowl') {
       const PB = { slots: ['QB1', 'QB2', 'RB1', 'RB2', 'WR1', 'WR2', 'WR3', 'TE1', 'FX1', 'FX2'], wk: 18,

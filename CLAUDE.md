@@ -197,6 +197,13 @@ The top menu (`GROUPS` in core.js) has six sections. On phones there's a bottom 
 - **Payouts** (from dues plus the luxury pool, minus expenses): Winner 40%, Runner Up 15%, 3rd Place 5%, Division Winners 15% (5% each), Most Points in Weeks 1–13 6%, Weekly High Score 13% (1% per week, Weeks 1–13), Rivalry Week 6% (1% per Week 13 winner).
 - **The title game** is the **Dubcey Bowl**, numbered from 2000 (`D.bowl()`: 2026 = Dubcey Bowl XXVI). Use the logo `h/logo.webp`, not a generic trophy. The two semifinal losers play a 3rd-place game in Week 17.
 
+### The Dubcey Bowl banner and page
+- `js/bowl.js` (loaded on the home page and `/bowl`): `D.bowlHero`/`D.bowlPut` draw the big banner (home `#dbowl`, page `#dbwh`). It appears once both semifinals are final and replaces `#hpo`. States: countdown to the first Week 17 kickoff → live score → champion with confetti. It stays up until the season config changes.
+- `/bowl` (`bowl.html`): Who Ya Got? picks, tale of the tape, players to watch, road here, every meeting, roll of champions, and a 1080×1350 group-chat poster (matchup, then champions).
+- Picks: `/data/bowl` in the worker, KV `bowl:<year>` = `{votes:{fid or m:<press id>: {pick, say, at, n}}}`. Owners and press passes; one pick each, changeable until Thursday 8:15 PM ET of Week 17.
+- CSS prefix `dbw`. Don't use `bw`: that's the Pro Bowl's.
+- **For 2027:** `W=17` and `D.previews(17)` are hard-coded in bowl.js, and `pkOpen(17)` in the worker follows `PK.w1`.
+
 ### Playoff bracket and pick clock
 - **The model.** `D.bracket()` returns `{seeds, order, rec, pf, ffa, ffIn, picks, pool, left, unpicked, R1[4], SF[2], FN, TP, champ, weeks, clock, raw}`.
   - A game's `win` comes from the score, with bench points as the tiebreaker.
@@ -216,7 +223,7 @@ The top menu (`GROUPS` in core.js) has six sections. On phones there's a bottom 
 - **2026 so far:**
   - Field: 1 E720 (0002), 2 Full Blown Trash (0005), 3 Diamond Dogs (0012), 4 Wet Bandits (0004), 5 Wad of Hell (0008), 6 Ligers (0003), 7 Scallywags (0007), 8 BMB (0011).
   - Round 1 picks (Dec 15; the commish started the clock early at 7:57 AM): E720 picked BMB in 47 seconds, FBT picked the Ligers (65 min), DD picked the Scallywags (90 min). The unpicked Wet Bandits and Wad of Hell play as seeds 4 and 5.
-  - **Next:** the semifinal pick on Tue Dec 22 at 9 a.m. ET; Week 17 is Dubcey Bowl XXVI plus the 3rd-place game; the Pro Bowl is in Week 18.
+  - Round 1: BMB, FBT, DD and WB won. Semis: FBT (picked BMB) 448–429.25, DD 674.5–390.25 over WB. **Next:** Week 17 is Dubcey Bowl XXVI, FBT vs DD, plus BMB vs WB for third; the Pro Bowl is in Week 18.
 
 ## 6. Money gating (Corey's rule)
 - Real money (dues, fines, the penalty pool, prize pots, payouts, Finances) is visible **only to signed-in members**: owners, the commish and press passes. Fantasy dollars (salaries, FAAB, RFA bids, auction budgets) stay public.

@@ -8,6 +8,7 @@
   var HC = 'dcHome:' + D.Y;
   function hcSet(k, v){ try{ var c = JSON.parse(localStorage.getItem(HC) || 'null') || {}; c[k] = v; c.t = Date.now(); localStorage.setItem(HC, JSON.stringify(c)); }catch(e){} }
   (function(){ try{ var c = JSON.parse(localStorage.getItem(HC) || 'null'); if(!c || Date.now() - c.t > 12 * 36e5) return;
+    if(c.bwl){ $('dbowl').innerHTML = c.bwl; $('dbowl').hidden = false; }
     if(c.hpo){ $('hpo').href = D.href('bracket'); $('hpo').innerHTML = c.hpo; $('hpo').hidden = false; }
     if(c.slate && !$('slate').innerHTML.trim()) $('slate').innerHTML = c.slate; }catch(e){} })();
   // timed popups from the weekly calendar (Commish → Popups). One at a time; closing keeps it closed until its next window.
@@ -67,7 +68,8 @@
   function poSlate(w, sc){
     return D.bracket().then(function(B){
       if(!B || !B.clock || !B.clock.r1 || !B.clock.r1.done) return false;
-      var PW = B.weeks, wk = PW.indexOf(+w) > -1 ? +w : PW[0], G = (wk === PW[0] ? B.R1 : wk === PW[1] ? B.SF : [B.FN, B.TP]).filter(function(g){ return g.a && g.b; });
+      var PW = B.weeks, wk = PW.indexOf(+w) > -1 ? +w : PW[0]; if(wk === PW[1] && B.FN.a && B.FN.b) wk = PW[2]; else if(wk === PW[0] && B.SF.every(function(g){ return g.a && g.b; })) wk = PW[1];
+      var G = (wk === PW[0] ? B.R1 : wk === PW[1] ? B.SF : [B.FN, B.TP]).filter(function(g){ return g.a && g.b; });
       if(!G.length) return false; if(wk !== +w) sc = {};
       var live = G.some(function(g){ return sc[g.a] || sc[g.b]; });
       $('slate').innerHTML = G.map(function(g){ return '<a class="bug" href="' + D.href(wk === +w ? 'scores' : 'bracket', wk === +w ? 'w=' + wk : '') + '">' + [g.a, g.b].map(function(id, i){ var o = i ? g.a : g.b, w2 = live && (sc[id] || 0) > (sc[o] || 0);
@@ -184,6 +186,8 @@
 
   // the playoff field: the lead story on the home page from the end of the regular season until the title game is decided
   function poBanner(){ D.bracket().then(function(B){
+    // the Dubcey Bowl is set: the big banner takes over from the bracket one
+    if(B && B.FN.a && B.FN.b){ $('hpo').hidden = true; hcSet('hpo', ''); return D.bowlKick().then(function(k){ hcSet('bwl', D.bowlPut($('dbowl'), B, k, true)); }); }
     if(!B || !B.regDone){ $('hpo').hidden = true; hcSet('hpo', ''); return; }
     var O = B.clock && B.clock.field ? B.seeds : B.order, nm = function(id){ return esc(D.SHORT[id] || D.NAME[id]); }, fn = function(id){ return esc(D.NAME[id] || id); }, d = function(id){ var x = D.div(id); return x ? x.name.toUpperCase() : ''; };
     var tile = function(id, i){ return '<span class="hpot' + (i < 3 ? ' c' : '') + '"><u>' + (i + 1) + '</u><img src="' + helm(id) + '" alt=""><b>' + nm(id) + '</b><i class="mono">' + (i < 3 ? '♔ ' + d(id) : i < 6 ? 'BEST RECORD' : 'FREE-FOR-ALL') + ' · ' + D.recStr(B.rec[id]) + '</i></span>'; };
